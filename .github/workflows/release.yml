@@ -43,6 +43,28 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "${GITHUB_REF_NAME}" --verify-tag --generate-notes --title "${GITHUB_REF_NAME}"
 
+  # Claude Desktop extension: packs the .mcpb bundle and attaches it to the release.
+  mcpb-bundle:
+    needs: github-release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run mcpb:pack
+      - name: Attach bundle to the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          cp "dist/unofficial-samsung-food-mcp-${version}.mcpb" dist/unofficial-samsung-food-mcp.mcpb
+          gh release upload "${GITHUB_REF_NAME}" "dist/unofficial-samsung-food-mcp-${version}.mcpb" dist/unofficial-samsung-food-mcp.mcpb --clobber
+
   # Off by default. Enable with the repository variable NPM_PUBLISH=true. Publishes through npm
   # trusted publishing (OIDC, no token); the package trusts this workflow file on npmjs.com.
   npm-publish:

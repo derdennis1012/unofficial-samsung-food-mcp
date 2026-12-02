@@ -28,6 +28,8 @@ carries the protocol.
 
 ## Claude Desktop
 
+One click: install the `.mcpb` extension, see [claude-desktop.md](claude-desktop.md). Manual configuration:
+
 Edit the configuration file (in the Claude menu: Settings, then Developer, then Edit Config opens
 it), then quit and restart Claude Desktop completely:
 

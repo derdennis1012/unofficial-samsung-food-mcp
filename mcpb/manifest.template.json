@@ -1,0 +1,39 @@
+{
+  "manifest_version": "0.3",
+  "name": "unofficial-samsung-food-mcp",
+  "display_name": "Samsung Food",
+  "version": "0.0.0",
+  "description": "Unofficial Samsung Food (Whisk) connector: meal plan, shopping list, recipes and pantry from Claude.",
+  "long_description": "Unofficial connector for Samsung Food (formerly Whisk). Ask Claude to plan your week, add recipes to the meal plan, fill your shopping list from a recipe, search and import recipes, and keep track of your pantry.\n\nSetup: install the extension, then ask Claude to \"log in to Samsung Food\". Claude opens a page in your browser where you confirm the login with one click. The session is stored on this computer only (~/.samsung-food/auth.json, mode 600) and renews itself. Your Samsung password is never asked for or stored.\n\nUnofficial project, not affiliated with or endorsed by Samsung or Whisk.",
+  "author": {
+    "name": "Dennis Bölling",
+    "url": "https://qadsoft.dev"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/derdennis1012/unofficial-samsung-food-mcp.git"
+  },
+  "homepage": "https://github.com/derdennis1012/unofficial-samsung-food-mcp",
+  "documentation": "https://github.com/derdennis1012/unofficial-samsung-food-mcp#readme",
+  "support": "https://github.com/derdennis1012/unofficial-samsung-food-mcp/issues",
+  "icon": "icon.png",
+  "screenshots": ["screenshots/mcp-chat.png"],
+  "server": {
+    "type": "node",
+    "entry_point": "src/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/src/index.js"]
+    }
+  },
+  "tools": [],
+  "tools_generated": false,
+  "keywords": ["samsung-food", "whisk", "meal-planning", "shopping-list", "recipes", "pantry"],
+  "license": "MIT",
+  "privacy_policies": ["https://github.com/derdennis1012/unofficial-samsung-food-mcp/blob/main/SECURITY.md"],
+  "compatibility": {
+    "claude_desktop": ">=0.10.0",
+    "platforms": ["darwin", "win32", "linux"],
+    "runtimes": { "node": ">=20.0.0" }
+  }
+}
