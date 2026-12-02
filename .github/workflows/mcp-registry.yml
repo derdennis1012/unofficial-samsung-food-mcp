@@ -1,0 +1,26 @@
+name: MCP registry
+
+# Manual fallback for the mcp-registry job in release.yml: publishes server.json of the chosen
+# ref to the official MCP registry. The npm package of that version must already be public.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Tag to publish, e.g. v0.2.2
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+      - name: Install mcp-publisher
+        run: curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" | tar xz mcp-publisher
+      - run: ./mcp-publisher login github-oidc
+      - run: ./mcp-publisher publish

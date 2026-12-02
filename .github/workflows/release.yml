@@ -84,3 +84,31 @@ jobs:
       - run: npm install -g npm@latest
       - run: npm ci
       - run: npm publish --provenance --access public
+
+  # Lists the release in the official MCP registry (registry.modelcontextprotocol.io). The registry
+  # checks that the npm package of this version exists, so the job waits until npm serves it
+  # (a publish can sit in npm's approval queue for a while). Login uses GitHub OIDC, no secret.
+  mcp-registry:
+    needs: npm-publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Wait until npm serves this version
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          for i in $(seq 1 330); do
+            if [ "$(npm view "unofficial-samsung-food-mcp@${version}" version 2>/dev/null)" = "${version}" ]; then
+              echo "npm has ${version}"; exit 0
+            fi
+            sleep 60
+          done
+          echo "npm never served ${version}; run the 'MCP registry' workflow by hand once it does" >&2
+          exit 1
+      - name: Install mcp-publisher
+        run: curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" | tar xz mcp-publisher
+      - run: ./mcp-publisher login github-oidc
+      - run: ./mcp-publisher publish

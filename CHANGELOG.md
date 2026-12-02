@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-02
+
+### Added
+
+- Claude Desktop extension: every release now ships `unofficial-samsung-food-mcp.mcpb` for a
+  one-click install, with a new `auth_login_browser` tool to sign in without a terminal
+  (see [docs/claude-desktop.md](docs/claude-desktop.md)).
+- Demo animation in the README.
+- Releases are listed in the official MCP registry automatically (GitHub OIDC, no token).
+
 ## [0.2.1] - 2026-12-02
 
 ### Added
