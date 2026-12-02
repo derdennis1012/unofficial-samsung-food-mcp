@@ -5,7 +5,7 @@
  * All methods return small normalized objects instead of the raw protobuf trees.
  */
 
-import { MASK, MEAL_TIME, MEAL_TIME_LABEL, toMealTime, toProtoDate, fromProtoDate, tidyNumber, resolveRecipeSteps } from '../core/client.js';
+import { MASK, MEAL_TIME, MEAL_TIME_LABEL, toMealTime, toProtoDate, fromProtoDate, tidyNumber, resolveRecipeSteps, normalizedToRawIds } from '../core/client.js';
 
 const RECIPE_API = 'whisk.x.recipe.v1.RecipeAPI/';
 const REVIEW_API = 'whisk.x.recipe.v1.RecipeReviewAPI/';
@@ -58,10 +58,12 @@ const dictName = (x) => x?.name?.name ?? x?.name ?? undefined;
  * `normalizedIngredients[].rawId`). Sending normalized IDs directly causes Samsung Food to drop
  * the step-ingredient links.
  */
-function writeStep(step, normToRaw) {
+export function writeStep(step, normToRaw) {
   const { analysis, ...rest } = step ?? {};
+  // A normalized id without a rawId mapping is dropped. Without any mapping (field absent) ids are
+  // kept only if they do not look normalized (`<hash>:<idx>:<n>`).
   const rawIngredientIds = (analysis?.ingredientIds ?? [])
-    .map((id) => normToRaw?.get(id) ?? id)
+    .map((id) => (normToRaw?.size ? normToRaw.get(id) : /:\d+:\d+$/.test(id) ? undefined : id))
     .filter((id, i, arr) => id && arr.indexOf(id) === i);
   return {
     ...rest,
@@ -175,11 +177,7 @@ export const methods = {
     // Start from a copy of everything the stored recipe has that UpdateRecipe's payload knows
     // (read-only fields such as id, nutrition or reviews are not part of it and fall away).
     const payloadField = this.codec.rpc(RECIPE_API + 'UpdateRecipe').request.find((f) => f.name === 'payload');
-    const normToRaw = new Map(
-      (cur.normalizedIngredients ?? [])
-        .filter((n) => n?.id && n?.rawId !== undefined && n?.rawId !== '')
-        .map((n) => [n.id, n.rawId]),
-    );
+    const normToRaw = normalizedToRawIds(cur.normalizedIngredients);
     const readShaped = {
       ...cur,
       // The read side nests steps and step analysis differently than the write side.

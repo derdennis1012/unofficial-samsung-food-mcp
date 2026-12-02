@@ -18,6 +18,17 @@ What a good first issue looks like: touches one area, can be tested offline, and
 changes to the codec or transport. Examples: a clearer error message, a missing CLI option, a test
 for an edge case, a docs fix.
 
+## Good first issues
+
+Open issues labelled [good first issue](https://github.com/derdennis1012/unofficial-samsung-food-mcp/labels/good%20first%20issue)
+are small, name the files to look at and can be finished offline (or with a live test run by a
+maintainer). Labelled [help wanted](https://github.com/derdennis1012/unofficial-samsung-food-mcp/labels/help%20wanted)
+issues are larger. Comment on the issue before you start, so nobody works twice on the same thing.
+
+CI for a first-time contributor's pull request needs a maintainer's approval before it runs.
+That is a GitHub setting, not a judgement about your change; the checks start as soon as it is
+approved. Run `npm run check` locally first, it runs the same lint, docs and test steps.
+
 ## Repository layout
 
 ```

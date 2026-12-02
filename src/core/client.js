@@ -1057,6 +1057,15 @@ function normalizeListItem(entry) {
   };
 }
 
+/** Map of normalized ingredient id (`<hash>:<idx>:0`) to the raw `ingredients[].id` it was derived from. */
+export function normalizedToRawIds(normalizedIngredients) {
+  return new Map(
+    (normalizedIngredients ?? [])
+      .filter((n) => n?.id && n?.rawId !== undefined && n?.rawId !== '')
+      .map((n) => [n.id, n.rawId]),
+  );
+}
+
 function normalizeRecipe(r, { full = false } = {}) {
   if (!r) return null;
   const out = {
@@ -1076,16 +1085,19 @@ function normalizeRecipe(r, { full = false } = {}) {
     const rawSteps = r.instructions?.steps ?? r.instructions ?? [];
     out.ingredients = rawIngredients.map((i) => i.text);
     out.instructions = rawSteps.map((s) => s.text ?? s);
-    const normToRaw = new Map(
-      (r.normalizedIngredients ?? [])
-        .filter((n) => n?.id && n?.rawId !== undefined && n?.rawId !== '')
-        .map((n) => [n.id, n.rawId]),
-    );
+    const normToRaw = normalizedToRawIds(r.normalizedIngredients);
     const rawIdToIdx = new Map(
       rawIngredients
         .map((i, idx) => [i?.id, idx])
         .filter(([id]) => id !== undefined && id !== ''),
     );
+    // Raw ingredients without ids: fall back to a unique match of the normalized sourceText.
+    const normToIdx = new Map();
+    for (const n of r.normalizedIngredients ?? []) {
+      if (!n?.id || !n.sourceText || normToRaw.has(n.id)) continue;
+      const hits = rawIngredients.map((i, idx) => (i?.text === n.sourceText ? idx : -1)).filter((idx) => idx >= 0);
+      if (hits.length === 1) normToIdx.set(n.id, hits[0]);
+    }
     const stepIngredients = [];
     for (let i = 0; i < rawSteps.length; i++) {
       const ids = rawSteps[i]?.analysis?.ingredientIds ?? [];
@@ -1093,7 +1105,7 @@ function normalizeRecipe(r, { full = false } = {}) {
       const idxs = [];
       for (const id of ids) {
         const rawId = normToRaw.get(id) ?? id;
-        const idx = rawIdToIdx.get(rawId);
+        const idx = rawIdToIdx.get(rawId) ?? normToIdx.get(id);
         if (idx !== undefined && !idxs.includes(idx)) idxs.push(idx);
       }
       if (idxs.length) {
@@ -1196,9 +1208,16 @@ export function resolveRecipeSteps(instructions = [], ingredients = []) {
   const hasLinks = instructions.some(
     (s) => s && typeof s === 'object' && (s.ingredients?.length || s.ingredientIndexes?.length || s.rawIngredientIds?.length),
   );
-  const ingList = ingredients.map((item, idx) => {
+  const used = new Set(ingredients.map((i) => (i && typeof i === 'object' ? i.id : undefined)).filter((id) => id !== undefined && id !== '').map(String));
+  let nextId = 0;
+  const freeId = () => {
+    while (used.has(String(nextId))) nextId++;
+    used.add(String(nextId));
+    return String(nextId);
+  };
+  const ingList = ingredients.map((item) => {
     const obj = typeof item === 'string' ? { text: item } : { ...item };
-    if (hasLinks && (obj.id === undefined || obj.id === '')) obj.id = String(idx);
+    if (hasLinks && (obj.id === undefined || obj.id === '')) obj.id = freeId();
     return obj;
   });
 

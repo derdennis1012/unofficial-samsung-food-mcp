@@ -707,7 +707,7 @@ Creates a custom recipe. With recipeId an existing recipe is overwritten. Each i
 |---|---|---|---|
 | `name` | string | yes | name (max length 300) |
 | `ingredients` | string[] | yes | one ingredient per line, e.g. "400 g hokkaido pumpkin" (min 1 items, max 200 items) |
-| `instructions` | string \| object[] | no | plain step strings, or { text, ingredients } objects linking lines from ingredients (or ingredientIndexes) (max 200 items) |
+| `instructions` | (string \| object)[] | no | plain step strings, or { text, ingredients } objects linking lines from ingredients (or ingredientIndexes) (max 200 items) |
 | `description` | string | no | (max length 2000) |
 | `servings` | integer | no | (min 1, max 1000) |
 | `cookTime` | integer | no | Minutes (min 0, max 100000) |
@@ -750,7 +750,7 @@ Changes fields of one of YOUR OWN recipes (created with recipe_create or importe
 | `name` | string | no | name (max length 300) |
 | `description` | string | no | (max length 2000) |
 | `ingredients` | string[] | no | one ingredient per line, e.g. "400 g hokkaido pumpkin"; replaces the list (min 1 items, max 200 items) |
-| `instructions` | string \| object[] | no | replaces the steps; plain strings or { text, ingredients } objects linking lines from ingredients (or ingredientIndexes) (min 1 items, max 200 items) |
+| `instructions` | (string \| object)[] | no | replaces the steps; plain strings or { text, ingredients } objects linking lines from ingredients (or ingredientIndexes) (min 1 items, max 200 items) |
 | `servings` | integer | no | (min 1, max 1000) |
 | `cookTime` | integer | no | Minutes (min 0, max 100000) |
 | `prepTime` | integer | no | Minutes (min 0, max 100000) |
@@ -915,7 +915,7 @@ Meal suggestions per day and meal slot that fit the calorie and nutrition goals 
 |---|---|---|---|
 | `from` | string | no | First day as YYYY-MM-DD, default today |
 | `to` | string | no | Last day as YYYY-MM-DD, default same as from |
-| `mealTimes` | `breakfast` \| `lunch` \| `dinner` \| `snack` \| `togo`[] | no | breakfast \| lunch \| dinner \| snack \| togo, default breakfast, lunch, dinner (min 1 items, max 5 items) |
+| `mealTimes` | (`breakfast` \| `lunch` \| `dinner` \| `snack` \| `togo`)[] | no | breakfast \| lunch \| dinner \| snack \| togo, default breakfast, lunch, dinner (min 1 items, max 5 items) |
 | `limit` | integer | no | Maximum number of results, default 3, max 10 (min 1, max 10, default 3) |
 
 Example arguments:
@@ -1542,12 +1542,12 @@ Changes preferences of the account. Only the given fields change (field mask); l
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `diets` | `lacto-vegetarian` \| `ovo-vegetarian` \| `ovo-lacto-vegetarian` \| `pescatarian` \| `vegan` \| `vegetarian` \| `low-carb` \| `mediterranean` \| `ketogenic` \| `paleo` \| `dairy-free` \| `gluten-free`[] | no | Diets; allowed: lacto-vegetarian, ovo-vegetarian, ovo-lacto-vegetarian, pescatarian, vegan, vegetarian, low-carb, mediterranean, ketogenic, paleo, dairy-free, gluten-free. The list replaces the current one ([] clears it) (max 12 items) |
-| `avoidances` | `alcohol` \| `caffeine` \| `celery` \| `crustacean` \| `egg` \| `fish` \| `gluten` \| `groundnut` \| `milk` \| `mollusc` \| `mustard` \| `sesame` \| `soybean` \| `sulphites` \| `tree-nut` \| `wheat` \| `lactose` \| `yeast`[] | no | Allergens/avoidances; allowed: alcohol, caffeine, celery, crustacean, egg, fish, gluten, groundnut, milk, mollusc, mustard, sesame, soybean, sulphites, tree-nut, wheat, lactose, yeast. The list replaces the current one ([] clears it) (max 18 items) |
-| `nutritionPreferences` | `healthy` \| `high-protein` \| `low-sugars` \| `low-energy` \| `low-sodium` \| `low-fat` \| `high-fiber`[] | no | Nutrition preferences; allowed: healthy, high-protein, low-sugars, low-energy, low-sodium, low-fat, high-fiber. The list replaces the current one ([] clears it) (max 7 items) |
-| `favouriteCuisines` | `african` \| `american` \| `asian` \| `australian` \| `british` \| `cajun-and-creole` \| `canadian` \| `caribbean` \| `chinese` \| `cuban` \| `eastern-european` \| `european` \| `french` \| `german` \| `greek` \| `indian` \| `israeli` \| `italian` \| `japanese` \| `korean` \| `latin-american` \| `mediterranean` \| `mexican` \| `middle-eastern` \| `moroccan` \| `portuguese` \| `southern` \| `spanish` \| `tex-mex` \| `thai` \| `vietnamese` \| `world-cuisine`[] | no | Favourite cuisines; allowed: african, american, asian, australian, british, cajun-and-creole, canadian, caribbean, chinese, cuban, eastern-european, european, french, german, greek, indian, israeli, italian, japanese, korean, latin-american, mediterranean, mexican, middle-eastern, moroccan, portuguese, southern, spanish, tex-mex, thai, vietnamese, world-cuisine. The list replaces the current one ([] clears it) (max 32 items) |
+| `diets` | (`lacto-vegetarian` \| `ovo-vegetarian` \| `ovo-lacto-vegetarian` \| `pescatarian` \| `vegan` \| `vegetarian` \| `low-carb` \| `mediterranean` \| `ketogenic` \| `paleo` \| `dairy-free` \| `gluten-free`)[] | no | Diets; allowed: lacto-vegetarian, ovo-vegetarian, ovo-lacto-vegetarian, pescatarian, vegan, vegetarian, low-carb, mediterranean, ketogenic, paleo, dairy-free, gluten-free. The list replaces the current one ([] clears it) (max 12 items) |
+| `avoidances` | (`alcohol` \| `caffeine` \| `celery` \| `crustacean` \| `egg` \| `fish` \| `gluten` \| `groundnut` \| `milk` \| `mollusc` \| `mustard` \| `sesame` \| `soybean` \| `sulphites` \| `tree-nut` \| `wheat` \| `lactose` \| `yeast`)[] | no | Allergens/avoidances; allowed: alcohol, caffeine, celery, crustacean, egg, fish, gluten, groundnut, milk, mollusc, mustard, sesame, soybean, sulphites, tree-nut, wheat, lactose, yeast. The list replaces the current one ([] clears it) (max 18 items) |
+| `nutritionPreferences` | (`healthy` \| `high-protein` \| `low-sugars` \| `low-energy` \| `low-sodium` \| `low-fat` \| `high-fiber`)[] | no | Nutrition preferences; allowed: healthy, high-protein, low-sugars, low-energy, low-sodium, low-fat, high-fiber. The list replaces the current one ([] clears it) (max 7 items) |
+| `favouriteCuisines` | (`african` \| `american` \| `asian` \| `australian` \| `british` \| `cajun-and-creole` \| `canadian` \| `caribbean` \| `chinese` \| `cuban` \| `eastern-european` \| `european` \| `french` \| `german` \| `greek` \| `indian` \| `israeli` \| `italian` \| `japanese` \| `korean` \| `latin-american` \| `mediterranean` \| `mexican` \| `middle-eastern` \| `moroccan` \| `portuguese` \| `southern` \| `spanish` \| `tex-mex` \| `thai` \| `vietnamese` \| `world-cuisine`)[] | no | Favourite cuisines; allowed: african, american, asian, australian, british, cajun-and-creole, canadian, caribbean, chinese, cuban, eastern-european, european, french, german, greek, indian, israeli, italian, japanese, korean, latin-american, mediterranean, mexican, middle-eastern, moroccan, portuguese, southern, spanish, tex-mex, thai, vietnamese, world-cuisine. The list replaces the current one ([] clears it) (max 32 items) |
 | `dislikedIngredients` | string[] | no | Free-text ingredient names; replaces the list (max 100 items) |
-| `usageGoals` | `quick-recipe-ideas` \| `meal-planning` \| `healthier-eating` \| `instant-grocery-lists`[] | no | Usage goals; allowed: quick-recipe-ideas, meal-planning, healthier-eating, instant-grocery-lists. The list replaces the current one ([] clears it) (max 4 items) |
+| `usageGoals` | (`quick-recipe-ideas` \| `meal-planning` \| `healthier-eating` \| `instant-grocery-lists`)[] | no | Usage goals; allowed: quick-recipe-ideas, meal-planning, healthier-eating, instant-grocery-lists. The list replaces the current one ([] clears it) (max 4 items) |
 | `cookingLevel` | `beginner` \| `intermediate` \| `advanced` | no |  |
 | `householdAdultCount` | integer | no | (min 0, max 50) |
 | `householdChildCount` | integer | no | (min 0, max 50) |
@@ -1559,7 +1559,7 @@ Changes preferences of the account. Only the given fields change (field mask); l
 | `weight` | object | no |  |
 | `activityLevel` | `very_light` \| `light` \| `moderate` \| `active` \| `very_active` | no |  |
 | `weeklyMeals` | integer | no | Planned meals per week (min 0, max 35) |
-| `plannedMeals` | `breakfast` \| `lunch` \| `dinner` \| `snacks` \| `takeout`[] | no | Meal slots you plan: breakfast, lunch, dinner, snacks, takeout (max 5 items) |
+| `plannedMeals` | (`breakfast` \| `lunch` \| `dinner` \| `snacks` \| `takeout`)[] | no | Meal slots you plan: breakfast, lunch, dinner, snacks, takeout (max 5 items) |
 | `nutritionGoals` | object | no |  |
 | `pushNotifications` | boolean | no |  |
 | `emailNotifications` | object | no |  |

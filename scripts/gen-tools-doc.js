@@ -20,7 +20,10 @@ function typeOf(p) {
   if (p.enum) return p.enum.map((v) => `\`${v}\``).join(' | ');
   if (p.const !== undefined) return `\`${JSON.stringify(p.const)}\``;
   if (p.anyOf || p.oneOf) return [...new Set((p.anyOf ?? p.oneOf).map(typeOf))].join(' | ');
-  if (p.type === 'array') return `${typeOf(p.items ?? {})}[]`;
+  if (p.type === 'array') {
+    const t = typeOf(p.items ?? {});
+    return t.includes(' | ') ? `(${t})[]` : `${t}[]`;
+  }
   return p.type ?? 'any';
 }
 

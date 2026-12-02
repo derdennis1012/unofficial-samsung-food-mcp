@@ -477,6 +477,19 @@ test('saveRecipe and updateRecipe link ingredients to steps by text or index, an
   storedRecipe = { ...storedRecipe, instructions: { steps: [{ text: 'Plain step.' }] } };
   const unlinked = await sf.recipe('107toast');
   assert.equal(unlinked.stepIngredients, undefined);
+
+  // 7. raw ingredients without ids: fall back to a unique sourceText match, never to a guess
+  storedRecipe = {
+    ...storedRecipe,
+    ingredients: [{ text: 'a' }, { text: 'b' }, { text: 'b' }],
+    normalizedIngredients: [
+      { id: 'ha:0:0', sourceText: 'a' },
+      { id: 'hb:1:0', sourceText: 'b' },
+    ],
+    instructions: { steps: [{ text: 'Mix.', analysis: { ingredientIds: ['ha:0:0', 'hb:1:0'] } }] },
+  };
+  const noIds = await sf.recipe('107toast');
+  assert.deepEqual(noIds.stepIngredients, [{ step: 1, ingredients: ['a'], ingredientIndexes: [0] }]);
 });
 
 test('rateRecipe, postReview, getReview, deleteReview', async () => {

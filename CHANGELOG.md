@@ -6,6 +6,31 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-02
+
+### Added
+
+- Recipe steps can link to ingredients (`recipe_create`, `recipe_update`: `ingredients` or
+  `ingredientIndexes` on a step), and `recipe_get` returns `stepIngredients`. Thanks to
+  [@Chaseshak](https://github.com/Chaseshak) in [#8](https://github.com/derdennis1012/unofficial-samsung-food-mcp/pull/8).
+
+### Fixed
+
+- `recipe_update` kept step-ingredient links wrong: normalized ingredient IDs are now mapped back to
+  the raw ingredient IDs the API expects. Thanks to [@Chaseshak](https://github.com/Chaseshak) in
+  [#7](https://github.com/derdennis1012/unofficial-samsung-food-mcp/pull/7).
+- Follow-ups to #7 and #8: a normalized ID without a raw ID mapping is dropped instead of being
+  sent; generated ingredient IDs no longer collide with IDs the ingredients already have; empty
+  `ingredients: []` / `ingredientIndexes: []` on a step are accepted as "no links"; `recipe_get`
+  matches step ingredients by text when the raw ingredients carry no IDs; one shared helper maps
+  normalized to raw IDs.
+- `docs/tools.md` shows an array of a union as `(string | object)[]`.
+
+### Security
+
+- Updated `cross-spawn` to 7.1.2 (GHSA-ghv9-86vm-4v8m, critical, reached through
+  `@modelcontextprotocol/sdk`). `npm audit --omit=dev --audit-level=high` is clean.
+
 ## [0.2.0] - 2026-11-29
 
 ### Added

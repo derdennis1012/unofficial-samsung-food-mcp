@@ -45,13 +45,11 @@ export const instructionStepSchema = () =>
         text: shortText('step text', 2000),
         ingredients: z
           .array(shortText('ingredient', 300))
-          .min(1)
           .max(200)
           .optional()
           .describe('exact lines from the recipe ingredients list used in this step'),
         ingredientIndexes: z
           .array(z.number().int().min(0).max(199))
-          .min(1)
           .max(200)
           .optional()
           .describe('0-based indexes into the recipe ingredients list (use instead of ingredients if duplicate lines exist)'),
