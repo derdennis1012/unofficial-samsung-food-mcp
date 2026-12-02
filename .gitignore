@@ -10,3 +10,4 @@ auth.json
 *.tgz
 .DS_Store
 *.bak*
+dist/

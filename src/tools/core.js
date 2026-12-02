@@ -6,7 +6,26 @@
 import { z } from 'zod';
 import { today } from '../core/client.js';
 import { loginWithCredential, authStatus } from '../core/session.js';
+import { startLocalLogin, openInBrowser } from '../login/local.js';
 import { defineTool, idSchema, idList, dateSchema, mealTimeSchema, shortText, instructionStepSchema, LOCATIONS } from './util.js';
+
+/** The login page that is currently open (one at a time), so repeated calls reuse it. */
+let pendingLogin = null;
+
+async function startBrowserLogin(sf) {
+  if (pendingLogin) return pendingLogin;
+  const login = await startLocalLogin({
+    verify: async (token) => {
+      const r = await loginWithCredential(sf, token);
+      return { account: r.account, expiresAt: r.expiresAt };
+    },
+  });
+  pendingLogin = login;
+  login.result.catch(() => {}).finally(() => {
+    if (pendingLogin === login) pendingLogin = null;
+  });
+  return login;
+}
 
 /**
  * Methods api_call refuses: everything on the login/session service and the methods that change
@@ -458,6 +477,24 @@ export const coreTools = [
         .describe('Cookie string (document.cookie), bare token, "Bearer <token>" or a "Copy as cURL" command'),
     }),
     handler: async (a, sf) => loginWithCredential(sf, a.token),
+  }),
+  defineTool({
+    name: 'auth_login_browser',
+    kind: 'update',
+    description:
+      'Starts a login without any copy and paste: opens a page on this computer in the default browser where the user confirms the Samsung Food login with one click. Returns right away; afterwards call auth_status to confirm. Use this when auth_status shows no login. The page only runs on 127.0.0.1 until the login is done.',
+    schema: z.object({}),
+    handler: async (_a, sf) => {
+      const login = await startBrowserLogin(sf);
+      const opened = openInBrowser(login.url);
+      return {
+        opened,
+        url: login.url,
+        next: opened
+          ? 'A page opened in the browser. Ask the user to follow the steps there, then call auth_status.'
+          : 'Ask the user to open this url in their browser and follow the steps, then call auth_status.',
+      };
+    },
   }),
 ];
 
