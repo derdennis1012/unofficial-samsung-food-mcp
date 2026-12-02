@@ -20,6 +20,10 @@
   <a href="https://buymeacoffee.com/qadsoft"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-support-CF6A17?logo=buymeacoffee&logoColor=white" alt="Buy me a coffee"></a>
 </p>
 
+<p align="center">
+  <img src="assets/demo/demo.gif" alt="An assistant plans seven dinners and fills the shopping list through the MCP server (stylised mock, not a real client)" width="860">
+</p>
+
 > **Disclaimer.** This project is unofficial. It is not affiliated with,
 > endorsed by, or supported by Samsung or Whisk. "Samsung Food" is a trademark
 > of its owner. It talks to a private, undocumented API that can change or
@@ -58,10 +62,20 @@ Samsung Food (formerly Whisk) has no public API, so ChatGPT and Claude cannot re
 This Samsung Food MCP server (Model Context Protocol) closes that gap: your assistant can plan a
 meal plan, fill the shopping list, import recipes and track pantry expiry dates in your own account.
 
-- **Claude Desktop, Claude Code, Cursor, VS Code:** run the server locally with `npx` (quick start below).
+- **Claude Desktop:** one-click install with the `.mcpb` extension, see below.
+- **Claude Code, Cursor, VS Code:** run the server locally with `npx` (quick start below).
 - **ChatGPT and claude.ai:** these need a remote MCP server with OAuth. This repository includes one
   (`sf host`, see [docs/hosted.md](docs/hosted.md)) that you can self-host.
 - **Scripts and automations:** the local [HTTP API](docs/http-api.md) with OpenAPI, for Home Assistant, n8n or Shortcuts.
+
+## Install in Claude Desktop (one click)
+
+1. Download [`unofficial-samsung-food-mcp.mcpb`](https://github.com/derdennis1012/unofficial-samsung-food-mcp/releases/latest/download/unofficial-samsung-food-mcp.mcpb) from the latest release.
+2. Double-click the file (or drag it into Claude Desktop, Settings, Extensions) and click Install.
+3. Ask Claude: "Log in to Samsung Food". A page opens in your browser; confirm with one click. No terminal, no password: the session stays on your computer and renews itself.
+
+The bundle contains the server and its dependencies and uses the Node.js that ships with Claude Desktop.
+Details: [docs/claude-desktop.md](docs/claude-desktop.md).
 
 ## Quick start
 
