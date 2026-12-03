@@ -44,7 +44,7 @@ four ways to use it:
 
 | Way | What it is |
 |---|---|
-| **MCP server** | 89 tools for Claude, Cursor, VS Code and any other MCP client |
+| **MCP server** | 93 tools for Claude, Cursor, VS Code and any other MCP client |
 | **CLI** (`sf`) | Meal plan, lists, recipes and pantry in the terminal |
 | **HTTP API** | A local REST/JSON server (`sf serve`) with OpenAPI, API key and read-only mode, for scripts, Home Assistant, n8n and Shortcuts; also MCP over HTTP. See [docs/http-api.md](docs/http-api.md) |
 | **Library** | The `SamsungFood` class for your own Node.js code |
@@ -146,7 +146,7 @@ The two projects do not depend on each other; nothing is shared except what the 
 | [Getting started](docs/getting-started.md) | One-command setup, login walkthrough, first commands |
 | [MCP clients](docs/mcp-clients.md) | Setup for each client |
 | [CLI reference](docs/cli.md) | Every `sf` command |
-| [Tool reference](docs/tools.md) | All 89 MCP tools with parameters and examples |
+| [Tool reference](docs/tools.md) | All 93 MCP tools with parameters and examples |
 | [Configuration](docs/configuration.md) | Environment variables and stored files |
 | [Troubleshooting](docs/troubleshooting.md) | Expired login, schema drift, rate limits, Windows |
 | [FAQ](docs/faq.md) | Terms of service, data, privacy |
@@ -159,7 +159,7 @@ The two projects do not depend on each other; nothing is shared except what the 
 ## Tools at a glance
 
 Every tool is annotated as read-only, write or destructive, validates its input strictly, and
-returns text plus structured content. Of the 89 tools, 41 are read-only, 32 write and 16 destructive.
+returns text plus structured content. Of the 93 tools, 42 are read-only, 35 write and 16 destructive.
 
 | Area | Examples |
 |---|---|
