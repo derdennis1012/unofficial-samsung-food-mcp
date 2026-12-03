@@ -20,10 +20,37 @@ const SRC = path.join(ROOT, 'src');
 const PUB = path.join(ROOT, 'public');
 const DIST = path.join(ROOT, 'dist');
 
-export const BASE = '/unofficial-samsung-food-mcp/';
-export const SITE_URL = `https://derdennis1012.github.io${BASE}`;
+export const BASE = '/';
+export const SITE_URL = 'https://samsung-food-mcp.qadsoft.dev/';
 export const REPO = 'https://github.com/derdennis1012/unofficial-samsung-food-mcp';
 const DOCS = `${REPO}/blob/main/docs/`;
+const WW_SITE = 'https://ww-mcp.qadsoft.dev/';
+
+const RYBBIT_SITE_ID = 13;
+
+/** Reach measurement (self-hosted Rybbit, no cookies). Loads only on the production host and never when
+ *  the visitor sends Do Not Track / Global Privacy Control or has switched it off in the footer. The first
+ *  block keeps Rybbit from storing a visitor id on the device. The path must match the CSP (nginx). */
+const rybbitSnippet = () => `<script>
+    (function () {
+      try {
+        var o = Storage.prototype.setItem;
+        Storage.prototype.setItem = function (k) {
+          if (typeof k === 'string' && /-visitor-id$/.test(k)) throw new DOMException('blocked', 'SecurityError');
+          return o.apply(this, arguments);
+        };
+        localStorage.removeItem('rybbit-visitor-id');
+      } catch (e) {}
+      if (location.hostname !== '${new URL(SITE_URL).hostname}') return;
+      var off = false;
+      try { off = localStorage.getItem('disable-rybbit') === 'true'; } catch (e) {}
+      if (off || navigator.globalPrivacyControl || navigator.doNotTrack === '1') { window.__RYBBIT_OPTOUT__ = true; return; }
+      var s = document.createElement('script');
+      s.src = 'https://t.qadsoft.dev/api/script.js?siteId=${RYBBIT_SITE_ID}';
+      s.defer = true;
+      document.head.appendChild(s);
+    })();
+  </script>`;
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -182,7 +209,7 @@ export function build() {
   const data = JSON.parse(fs.readFileSync(path.join(SRC, 'data/tools.json'), 'utf8'));
   const { totals } = data;
   const s = setup();
-  const vars = { SITE_URL, BASE, REPO, DOCS, BUILD: Date.now().toString(36), TOTAL: totals.all, READ: totals.read, WRITE: totals.write, DESTRUCTIVE: totals.destructive };
+  const vars = { SITE_URL, BASE, REPO, DOCS, WW_SITE, BUILD: Date.now().toString(36), TOTAL: totals.all, READ: totals.read, WRITE: totals.write, DESTRUCTIVE: totals.destructive };
   const fragments = {
     'dish-sprite': dishSprite(),
     'tool-matrix': toolMatrix(data),
@@ -192,6 +219,7 @@ export function build() {
     faq: faqHtml(),
     jsonld: jsonLd(),
     mark: markInner(),
+    rybbit: rybbitSnippet(),
   };
   for (const page of ['index.html', '404.html']) {
     let html = fs.readFileSync(path.join(SRC, page), 'utf8');

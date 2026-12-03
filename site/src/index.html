@@ -33,7 +33,9 @@
   <link rel="stylesheet" href="{{BASE}}site.css?v={{BUILD}}">
   <!--@setup-css-->
   <script>document.documentElement.classList.add('js')</script>
+  <!--@rybbit-->
   <script type="module" src="{{BASE}}main.js?v={{BUILD}}"></script>
+  <script type="module" src="{{BASE}}track.js?v={{BUILD}}"></script>
 </head>
 <body>
 <!--@dish-sprite-->
@@ -53,19 +55,19 @@
       <li><a class="hover:text-ink" href="{{DOCS}}README.md">Docs</a></li>
       <li class="hidden lg:list-item"><a class="underline decoration-clay decoration-2 underline-offset-[6px] hover:text-ink" href="https://buymeacoffee.com/qadsoft" rel="noopener">Buy me a coffee</a></li>
     </ul>
-    <a href="#setup" class="btn btn-primary ml-auto !h-10 shrink-0 !px-3.5 !text-[14px] whitespace-nowrap md:ml-0 sm:!px-4 sm:!text-[14.5px]">Set it up</a>
+    <a href="#setup" data-track="setup_clicked" class="btn btn-primary ml-auto !h-10 shrink-0 !px-3.5 !text-[14px] whitespace-nowrap md:ml-0 sm:!px-4 sm:!text-[14.5px]">Set it up</a>
   </nav>
 </header>
 
 <main id="main">
 
 <!-- ================================================================ hero -->
-<section class="pt-14 pb-20 sm:pt-20 lg:pb-28" aria-labelledby="hero-title">
+<section class="pt-14 pb-20 sm:pt-20 lg:pb-28" aria-labelledby="hero-title" data-place="hero">
   <div class="wrap text-center">
     <h1 id="hero-title" class="display mx-auto max-w-[14ch] text-[42px] sm:text-[64px] lg:max-w-[20ch] lg:text-[80px]" data-reveal>Tell your assistant what you feel like eating.</h1>
     <p class="lede mx-auto mt-6 max-w-[38rem] sm:mt-7" data-reveal style="--d:80ms">Your week, your shopping list and your pantry follow. An unofficial Samsung Food MCP server, CLI and local API (Whisk) that works in ChatGPT, Claude and Cursor.</p>
     <div class="mt-9 flex flex-wrap items-center justify-center gap-3" data-reveal style="--d:140ms">
-      <a href="#setup" class="btn btn-primary">Set it up in one command <span class="arr" aria-hidden="true">→</span></a>
+      <a href="#setup" class="btn btn-primary" data-track="setup_clicked">Set it up in one command <span class="arr" aria-hidden="true">→</span></a>
       <a href="{{REPO}}" class="btn btn-quiet"><svg class="size-[18px]" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Source on GitHub</a>
     </div>
     <p class="mt-6 text-[13.5px] text-muted" data-reveal style="--d:200ms">Free and open source (MIT) · your login stays on your machine · not affiliated with Samsung</p>
@@ -211,6 +213,26 @@
           <li class="flex items-center gap-3 rounded-[10px] bg-card/70 p-2.5" data-imp="sim"><!--@dish:beans size-10 shrink-0--><span class="text-[13.5px] leading-tight font-medium">Baked eggs with white beans</span></li>
         </ul>
       </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ weightwatchers -->
+<section id="weightwatchers" class="border-t border-line py-20 sm:py-24" aria-labelledby="ww-title">
+  <div class="wrap grid grid-cols-1 gap-10 lg:grid-cols-12">
+    <div class="lg:col-span-5" data-reveal>
+      <h2 id="ww-title" class="h2 max-w-[13ch]">Counting WeightWatchers points?</h2>
+      <p class="lede mt-6 max-w-[34rem]">Recipes stay here, the diary lives there. Run <a class="link" href="{{WW_SITE}}" data-track="sister_site_clicked">Unofficial WeightWatchers MCP</a> in the same assistant and WW works out the points instead of the assistant guessing them.</p>
+    </div>
+    <div class="lg:col-span-6 lg:col-start-7" data-reveal style="--d:80ms">
+      <p class="font-display text-[22px] leading-[1.25] tracking-[-0.02em]">“Take my oat pancakes, save them in WeightWatchers and track one serving for breakfast.”</p>
+      <ol class="mt-7 space-y-4 text-[15.5px] leading-relaxed text-ink-2">
+        <li class="grid grid-cols-[28px_1fr]"><span class="font-display text-[17px] font-semibold text-clay-ink">1</span><span>The assistant reads ingredients, amounts and servings with <code class="rounded-[4px] bg-paper-2 px-1.5 py-0.5 text-[13.5px] text-ink">recipe_get</code>.</span></li>
+        <li class="grid grid-cols-[28px_1fr]"><span class="font-display text-[17px] font-semibold text-clay-ink">2</span><span>It creates the recipe in your WW account, so WW computes the points.</span></li>
+        <li class="grid grid-cols-[28px_1fr]"><span class="font-display text-[17px] font-semibold text-clay-ink">3</span><span>It tracks one serving in your WW diary.</span></li>
+      </ol>
+      <p class="mt-7"><a href="{{WW_SITE}}" class="btn btn-quiet" data-track="sister_site_clicked">WeightWatchers MCP <span class="arr" aria-hidden="true">→</span></a></p>
+      <p class="mt-4 text-[14px] text-muted">The two servers share nothing except what the assistant passes between them.</p>
     </div>
   </div>
 </section>
@@ -473,25 +495,32 @@ Meal plan 2026-11-19 to 2026-11-21
 <!-- ================================================================ footer -->
 <footer class="bg-clay-deep text-on-dark">
   <div class="wrap grid grid-cols-1 gap-10 py-14 sm:grid-cols-2 lg:grid-cols-12">
-    <div class="lg:col-span-6">
+    <div class="lg:col-span-5">
       <a href="{{BASE}}" class="flex items-center gap-2.5" aria-label="Unofficial Samsung Food MCP, home">
         <svg class="size-[26px]" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#fbf8f2"/><rect x="7" y="7" width="8" height="8" rx="1.8" fill="#2b1a10"/><rect x="17" y="7" width="8" height="8" rx="1.8" fill="#2b1a10"/><rect x="7" y="17" width="8" height="8" rx="1.8" fill="#2b1a10"/><circle cx="21" cy="21" r="4.6" fill="#cf6a17"/></svg>
         <span class="font-display text-[17px] tracking-[-0.02em]"><span class="text-on-dark-2">unofficial</span> <span class="font-semibold">Samsung Food MCP</span></span>
       </a>
       <p class="mt-4 max-w-[30rem] text-[14px] leading-relaxed text-on-dark-2">MIT licensed. The license covers this code only and grants no rights to Samsung Food, its API, data or trademarks.</p>
+      <p class="mt-3 max-w-[30rem] text-[13px] leading-relaxed text-on-dark-2">This page counts visits with a self-hosted Rybbit: no cookies, no IP address stored, nothing that identifies you. <button type="button" class="underline hover:text-on-dark" data-optout>Turn measurement off</button></p>
     </div>
-    <ul class="space-y-2.5 text-[14.5px] lg:col-span-3">
+    <ul class="space-y-2.5 text-[14.5px] lg:col-span-2">
       <li><a class="hover:underline" href="{{DOCS}}getting-started.md">Getting started</a></li>
       <li><a class="hover:underline" href="{{DOCS}}tools.md">Tool reference</a></li>
       <li><a class="hover:underline" href="{{DOCS}}cli.md">CLI</a></li>
       <li><a class="hover:underline" href="{{DOCS}}http-api.md">HTTP API</a></li>
     </ul>
-    <ul class="space-y-2.5 text-[14.5px] lg:col-span-3">
+    <ul class="space-y-2.5 text-[14.5px] lg:col-span-2">
       <li><a class="hover:underline" href="{{REPO}}">GitHub</a></li>
       <li><a class="hover:underline" href="{{REPO}}/blob/main/CHANGELOG.md">Changelog</a></li>
       <li><a class="hover:underline" href="{{REPO}}/blob/main/SECURITY.md">Security</a></li>
       <li><a class="hover:underline" href="{{REPO}}/blob/main/CONTRIBUTING.md">Contributing</a></li>
     </ul>
+    <div class="lg:col-span-3">
+      <p class="text-[14.5px] font-semibold">More from QAD Soft</p>
+      <ul class="mt-2.5 space-y-2.5 text-[14.5px]">
+        <li><a class="hover:underline" href="{{WW_SITE}}" data-track="sister_site_clicked">WeightWatchers MCP</a><span class="block text-[13px] text-on-dark-2">The points side: log the recipes you plan here in WW.</span></li>
+      </ul>
+    </div>
   </div>
   <div class="wrap border-t border-white/10 py-5 text-[13.5px] text-on-dark-2">
     Made by Dennis Bölling · <a class="underline hover:text-on-dark" href="https://qadsoft.dev/projects/samsung-food-mcp">qadsoft.dev</a> · <a class="underline hover:text-on-dark" href="https://github.com/derdennis1012">GitHub</a>

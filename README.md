@@ -15,7 +15,7 @@
   <a href="https://github.com/derdennis1012/unofficial-samsung-food-mcp/actions/workflows/ci.yml"><img src="https://github.com/derdennis1012/unofficial-samsung-food-mcp/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/derdennis1012/unofficial-samsung-food-mcp" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/node-%E2%89%A520-brightgreen" alt="Node.js 20 or newer">
-  <a href="https://derdennis1012.github.io/unofficial-samsung-food-mcp/">Website</a>
+  <a href="https://samsung-food-mcp.qadsoft.dev/">Website</a>
   <a href="https://glama.ai/mcp/servers/derdennis1012/unofficial-samsung-food-mcp"><img src="https://glama.ai/mcp/servers/derdennis1012/unofficial-samsung-food-mcp/badges/score.svg" alt="Unofficial Samsung Food MCP server on Glama"></a>
   <a href="https://buymeacoffee.com/qadsoft"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-support-CF6A17?logo=buymeacoffee&logoColor=white" alt="Buy me a coffee"></a>
 </p>
@@ -126,6 +126,19 @@ npm link        # optional: provides `sf` and `unofficial-samsung-food-mcp`
 Without `npm link`, use `node bin/sf.js` in place of `sf`. Development workflow:
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Works well with
+
+**[Unofficial WeightWatchers MCP](https://ww-mcp.qadsoft.dev/)**: your WW diary, food search and
+points calculation in the same assistant, by the same author. Recipes live here, the diary lives there.
+Run both servers side by side and ask for example: "Take my Samsung Food recipe 'Oat pancakes', save it
+in WeightWatchers and track one serving for breakfast."
+
+1. The assistant reads ingredients, amounts and servings with `recipe_get`.
+2. It creates the recipe in your WW account, so WW computes the points itself.
+3. It tracks the portion in your WW diary.
+
+The two projects do not depend on each other; nothing is shared except what the assistant passes between them.
+
 ## Documentation
 
 | Page | Contents |
@@ -141,7 +154,7 @@ Without `npm link`, use `node bin/sf.js` in place of `sf`. Development workflow:
 | [Samsung Food API](docs/api.md) | Protocol reference |
 | [HTTP API](docs/http-api.md) | Local REST server, OpenAPI, MCP over HTTP |
 | [Roadmap](ROADMAP.md) | Candidate work, good places to contribute |
-| [Website](https://derdennis1012.github.io/unofficial-samsung-food-mcp/) | Project page |
+| [Website](https://samsung-food-mcp.qadsoft.dev/) | Project page |
 
 ## Tools at a glance
 
