@@ -1,71 +1,21 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Samsung Food MCP server for ChatGPT and Claude · meal plan, shopping list, pantry</title>
-  <meta name="description" content="Unofficial Samsung Food MCP server, CLI and local API (Whisk). Use Samsung Food in ChatGPT, Claude and Cursor: plan your week, fill the shopping list, import recipes, track pantry expiry. Open source, MIT.">
-  <meta name="keywords" content="Samsung Food MCP server, Samsung Food API, Whisk API, meal planner ChatGPT, Samsung Food ChatGPT, Claude meal plan, model context protocol, MCP, shopping list, pantry">
-  <meta name="robots" content="index, follow, max-image-preview:large">
-  <link rel="canonical" href="{{SITE_URL}}">
-  <meta name="theme-color" content="#fbf8f2">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Unofficial Samsung Food MCP">
-  <meta property="og:locale" content="en_US">
-  <meta property="og:title" content="Samsung Food MCP server for ChatGPT and Claude">
-  <meta property="og:description" content="Tell your assistant what you feel like eating. Your Samsung Food week, shopping list and pantry follow. Unofficial, open source.">
-  <meta property="og:url" content="{{SITE_URL}}">
-  <meta property="og:image" content="{{SITE_URL}}og.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Unofficial Samsung Food MCP: plan your week from your AI assistant">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Samsung Food MCP server for ChatGPT and Claude">
-  <meta name="twitter:description" content="Plan your week, fill the shopping list and track your pantry from your AI assistant. Unofficial, open source.">
-  <meta name="twitter:image" content="{{SITE_URL}}og.png">
-  <meta name="twitter:image:alt" content="Unofficial Samsung Food MCP: plan your week from your AI assistant">
-  <!--@jsonld-->
-  <link rel="icon" href="{{BASE}}favicon.svg" type="image/svg+xml">
-  <link rel="icon" href="{{BASE}}favicon-32.png" sizes="32x32" type="image/png">
-  <link rel="apple-touch-icon" href="{{BASE}}apple-touch-icon.png">
-  <link rel="preload" href="{{BASE}}fonts/schibsted-600.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="{{BASE}}fonts/instrument-sans-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="{{BASE}}site.css?v={{BUILD}}">
-  <!--@setup-css-->
-  <script>document.documentElement.classList.add('js')</script>
-  <!--@rybbit-->
-  <script type="module" src="{{BASE}}main.js?v={{BUILD}}"></script>
-  <script type="module" src="{{BASE}}track.js?v={{BUILD}}"></script>
+  <!--@head-->
 </head>
 <body>
 <!--@dish-sprite-->
 <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-ink focus:px-4 focus:py-2 focus:text-paper">Skip to content</a>
 
-<!-- ================================================================ nav -->
-<header class="sticky top-0 z-40 border-b border-transparent bg-paper/85 backdrop-blur-md transition-colors" data-nav>
-  <nav class="wrap flex h-[68px] items-center gap-6" aria-label="Main">
-    <a href="{{BASE}}" class="flex items-center gap-2.5" aria-label="Unofficial Samsung Food MCP, home">
-      <svg class="size-[26px] shrink-0" viewBox="0 0 32 32" aria-hidden="true"><!--@mark--></svg>
-      <span class="font-display text-[15px] leading-none tracking-[-0.02em] whitespace-nowrap sm:text-[17px]"><span class="text-muted">unofficial</span> <span class="font-semibold">Samsung Food MCP</span></span>
-    </a>
-    <ul class="ml-auto hidden items-center gap-7 text-[14.5px] text-ink-2 md:flex">
-      <li><a class="hover:text-ink" href="#recipes">Recipes</a></li>
-      <li><a class="hover:text-ink" href="#pantry">Pantry</a></li>
-      <li><a class="hover:text-ink" href="#clients">Clients</a></li>
-      <li><a class="hover:text-ink" href="{{DOCS}}README.md">Docs</a></li>
-      <li class="hidden lg:list-item"><a class="underline decoration-clay decoration-2 underline-offset-[6px] hover:text-ink" href="https://buymeacoffee.com/qadsoft" rel="noopener">Buy me a coffee</a></li>
-    </ul>
-    <a href="#setup" data-track="setup_clicked" class="btn btn-primary ml-auto !h-10 shrink-0 !px-3.5 !text-[14px] whitespace-nowrap md:ml-0 sm:!px-4 sm:!text-[14.5px]">Set it up</a>
-  </nav>
-</header>
+<!--@nav-->
 
 <main id="main">
 
 <!-- ================================================================ hero -->
-<section class="pt-14 pb-20 sm:pt-20 lg:pb-28" aria-labelledby="hero-title" data-place="hero">
+<section class="pt-10 pb-20 sm:pt-16 lg:pb-28" aria-labelledby="hero-title" data-place="hero">
   <div class="wrap text-center">
-    <h1 id="hero-title" class="display mx-auto max-w-[14ch] text-[42px] sm:text-[64px] lg:max-w-[20ch] lg:text-[80px]" data-reveal>Tell your assistant what you feel like eating.</h1>
-    <p class="lede mx-auto mt-6 max-w-[38rem] sm:mt-7" data-reveal style="--d:80ms">Your week, your shopping list and your pantry follow. An unofficial Samsung Food MCP server, CLI and local API (Whisk) that works in ChatGPT, Claude and Cursor.</p>
+    <h1 id="hero-title" class="display mx-auto text-[42px] sm:text-[64px] lg:text-[80px]"><span class="kicker mx-auto mb-7 flex w-fit">Samsung Food MCP server · unofficial</span><span class="mx-auto block max-w-[14ch] lg:max-w-[20ch]">Tell your assistant what you feel like eating.</span></h1>
+    <p class="lede mx-auto mt-6 max-w-[38rem] sm:mt-7">Your week, your shopping list and your pantry follow. An open source MCP server, CLI and local API for Samsung Food (formerly Whisk), for ChatGPT, Claude and Cursor.</p>
     <div class="mt-9 flex flex-wrap items-center justify-center gap-3" data-reveal style="--d:140ms">
       <a href="#setup" class="btn btn-primary" data-track="setup_clicked">Set it up in one command <span class="arr" aria-hidden="true">→</span></a>
       <a href="{{REPO}}" class="btn btn-quiet"><svg class="size-[18px]" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Source on GitHub</a>
@@ -146,16 +96,17 @@
               <li class="grocery flex items-center gap-2.5 py-[5px]" data-g><span class="box size-4 shrink-0 rounded-[4px] border-[1.5px] border-line-strong"></span>6 chicken thighs<span class="ml-auto hidden text-[11.5px] text-quiet md:inline">chicken</span></li>
               <li class="grocery flex items-center gap-2.5 py-[5px]" data-g><span class="box size-4 shrink-0 rounded-[4px] border-[1.5px] border-line-strong"></span>2 salmon fillets<span class="ml-auto hidden text-[11.5px] text-quiet md:inline">salmon</span></li>
             </ul>
-            <p class="pt-3 pb-1 text-[11px] font-semibold tracking-[0.06em] text-muted uppercase">Dairy</p>
-            <ul class="grid grid-cols-2 gap-x-3 md:block">
+            <p class="pt-3 pb-1 text-[11px] font-semibold tracking-[0.06em] text-muted uppercase max-md:hidden">Dairy</p>
+            <ul class="grid grid-cols-2 gap-x-3 max-md:hidden md:block">
               <li class="grocery flex items-center gap-2.5 py-[5px]" data-g><span class="box size-4 shrink-0 rounded-[4px] border-[1.5px] border-line-strong"></span>Parmesan<span class="ml-auto hidden text-[11.5px] text-quiet md:inline">risotto</span></li>
               <li class="grocery flex items-center gap-2.5 py-[5px]" data-g><span class="box size-4 shrink-0 rounded-[4px] border-[1.5px] border-line-strong"></span>Sour cream<span class="ml-auto hidden text-[11.5px] text-quiet md:inline">tacos</span></li>
             </ul>
-            <p class="pt-3 pb-1 text-[11px] font-semibold tracking-[0.06em] text-muted uppercase">Pasta &amp; grains</p>
-            <ul class="grid grid-cols-2 gap-x-3 md:block">
+            <p class="pt-3 pb-1 text-[11px] font-semibold tracking-[0.06em] text-muted uppercase max-md:hidden">Pasta &amp; grains</p>
+            <ul class="grid grid-cols-2 gap-x-3 max-md:hidden md:block">
               <li class="grocery flex items-center gap-2.5 py-[5px]" data-g><span class="box size-4 shrink-0 rounded-[4px] border-[1.5px] border-line-strong"></span>300 g orzo<span class="ml-auto hidden text-[11.5px] text-quiet md:inline">orzo</span></li>
               <li class="grocery flex items-center gap-2.5 py-[5px]" data-g><span class="box size-4 shrink-0 rounded-[4px] border-[1.5px] border-line-strong"></span>300 g arborio rice<span class="ml-auto hidden text-[11.5px] text-quiet md:inline">risotto</span></li>
             </ul>
+            <p class="pt-3 text-[13px] text-muted md:hidden">+ 4 more in dairy, pasta and grains</p>
           </div>
         </div>
       </div>
@@ -301,15 +252,16 @@
 <!-- ================================================================ clients -->
 <section id="clients" class="py-20 sm:py-28" aria-labelledby="clients-title">
   <div class="wrap">
-    <h2 id="clients-title" class="h2 max-w-[16ch]" data-reveal>Works where you already are.</h2>
+    <h2 id="clients-title" class="h2 max-w-[18ch]" data-reveal>Use it from Claude, ChatGPT, Cursor or curl.</h2>
     <div class="rtabs mt-12 grid gap-10 lg:mt-16 lg:grid-cols-12 lg:gap-12">
       <fieldset class="lg:col-span-5" data-reveal>
         <legend class="sr-only">Choose where you use it</legend>
-        <label class="opt group block border-t border-line py-4 sm:py-5"><input class="sr-only" type="radio" name="surface" value="claude" checked><span class="flex items-center gap-3 font-display text-[30px] leading-none font-semibold tracking-[-0.03em] text-dim-lg transition-colors group-hover:text-ink-2 group-has-checked:text-ink sm:text-[42px]"><span class="w-0 overflow-hidden text-clay-ink transition-[width] duration-300 group-has-checked:w-[0.9em]" aria-hidden="true">→</span>Claude</span><span class="mt-2 hidden pl-[1.6em] text-[14.5px] text-muted group-has-checked:block sm:pl-[2.3em]">Claude Desktop and Claude Code, over stdio.</span></label>
-        <label class="opt group block border-t border-line py-4 sm:py-5"><input class="sr-only" type="radio" name="surface" value="cursor"><span class="flex items-center gap-3 font-display text-[30px] leading-none font-semibold tracking-[-0.03em] text-dim-lg transition-colors group-hover:text-ink-2 group-has-checked:text-ink sm:text-[42px]"><span class="w-0 overflow-hidden text-clay-ink transition-[width] duration-300 group-has-checked:w-[0.9em]" aria-hidden="true">→</span>Cursor</span><span class="mt-2 hidden pl-[1.6em] text-[14.5px] text-muted group-has-checked:block sm:pl-[2.3em]">In the agent, next to your code.</span></label>
-        <label class="opt group block border-t border-line py-4 sm:py-5"><input class="sr-only" type="radio" name="surface" value="vscode"><span class="flex items-center gap-3 font-display text-[30px] leading-none font-semibold tracking-[-0.03em] text-dim-lg transition-colors group-hover:text-ink-2 group-has-checked:text-ink sm:text-[42px]"><span class="w-0 overflow-hidden text-clay-ink transition-[width] duration-300 group-has-checked:w-[0.9em]" aria-hidden="true">→</span>VS Code</span><span class="mt-2 hidden pl-[1.6em] text-[14.5px] text-muted group-has-checked:block sm:pl-[2.3em]">Agent mode, with any MCP-capable model.</span></label>
-        <label class="opt group block border-t border-line py-4 sm:py-5"><input class="sr-only" type="radio" name="surface" value="terminal"><span class="flex items-center gap-3 font-display text-[30px] leading-none font-semibold tracking-[-0.03em] text-dim-lg transition-colors group-hover:text-ink-2 group-has-checked:text-ink sm:text-[42px]"><span class="w-0 overflow-hidden text-clay-ink transition-[width] duration-300 group-has-checked:w-[0.9em]" aria-hidden="true">→</span>Your terminal</span><span class="mt-2 hidden pl-[1.6em] text-[14.5px] text-muted group-has-checked:block sm:pl-[2.3em]">The <code class="text-ink-2">sf</code> command: plan, list, pantry, import.</span></label>
-        <label class="opt group block border-y border-line py-4 sm:py-5"><input class="sr-only" type="radio" name="surface" value="http"><span class="flex items-center gap-3 font-display text-[30px] leading-none font-semibold tracking-[-0.03em] text-dim-lg transition-colors group-hover:text-ink-2 group-has-checked:text-ink sm:text-[42px]"><span class="w-0 overflow-hidden text-clay-ink transition-[width] duration-300 group-has-checked:w-[0.9em]" aria-hidden="true">→</span>Any app</span><span class="mt-2 hidden pl-[1.6em] text-[14.5px] text-muted group-has-checked:block sm:pl-[2.3em]">A local HTTP API with OpenAPI, for Home Assistant, n8n or Shortcuts.</span></label>
+        <label class="opt group block border-t border-line py-3.5 sm:py-5"><input class="sr-only" type="radio" name="surface" value="claude" checked><span class="flex items-center gap-3 font-display text-[26px] leading-none font-semibold tracking-[-0.03em] text-dim-lg transition-colors group-hover:text-ink-2 group-has-checked:text-ink sm:text-[42px]"><span class="w-0 overflow-hidden text-clay-ink transition-[width] duration-300 group-has-checked:w-[0.9em]" aria-hidden="true">→</span>Claude</span><span class="mt-2 hidden pl-[1.6em] text-[14.5px] text-muted group-has-checked:block sm:pl-[2.3em]">Claude Desktop and Claude Code on your machine; claude.ai through the hosted connector.</span></label>
+        <label class="opt group block border-t border-line py-3.5 sm:py-5"><input class="sr-only" type="radio" name="surface" value="chatgpt"><span class="flex items-center gap-3 font-display text-[26px] leading-none font-semibold tracking-[-0.03em] text-dim-lg transition-colors group-hover:text-ink-2 group-has-checked:text-ink sm:text-[42px]"><span class="w-0 overflow-hidden text-clay-ink transition-[width] duration-300 group-has-checked:w-[0.9em]" aria-hidden="true">→</span>ChatGPT</span><span class="mt-2 hidden pl-[1.6em] text-[14.5px] text-muted group-has-checked:block sm:pl-[2.3em]">Through the hosted connector, over OAuth. Closed beta.</span></label>
+        <label class="opt group block border-t border-line py-3.5 sm:py-5"><input class="sr-only" type="radio" name="surface" value="cursor"><span class="flex items-center gap-3 font-display text-[26px] leading-none font-semibold tracking-[-0.03em] text-dim-lg transition-colors group-hover:text-ink-2 group-has-checked:text-ink sm:text-[42px]"><span class="w-0 overflow-hidden text-clay-ink transition-[width] duration-300 group-has-checked:w-[0.9em]" aria-hidden="true">→</span>Cursor</span><span class="mt-2 hidden pl-[1.6em] text-[14.5px] text-muted group-has-checked:block sm:pl-[2.3em]">In the agent, next to your code.</span></label>
+        <label class="opt group block border-t border-line py-3.5 sm:py-5"><input class="sr-only" type="radio" name="surface" value="vscode"><span class="flex items-center gap-3 font-display text-[26px] leading-none font-semibold tracking-[-0.03em] text-dim-lg transition-colors group-hover:text-ink-2 group-has-checked:text-ink sm:text-[42px]"><span class="w-0 overflow-hidden text-clay-ink transition-[width] duration-300 group-has-checked:w-[0.9em]" aria-hidden="true">→</span>VS Code</span><span class="mt-2 hidden pl-[1.6em] text-[14.5px] text-muted group-has-checked:block sm:pl-[2.3em]">Agent mode, with any MCP-capable model.</span></label>
+        <label class="opt group block border-t border-line py-3.5 sm:py-5"><input class="sr-only" type="radio" name="surface" value="terminal"><span class="flex items-center gap-3 font-display text-[26px] leading-none font-semibold tracking-[-0.03em] text-dim-lg transition-colors group-hover:text-ink-2 group-has-checked:text-ink sm:text-[42px]"><span class="w-0 overflow-hidden text-clay-ink transition-[width] duration-300 group-has-checked:w-[0.9em]" aria-hidden="true">→</span>Your terminal</span><span class="mt-2 hidden pl-[1.6em] text-[14.5px] text-muted group-has-checked:block sm:pl-[2.3em]">The <code class="text-ink-2">sf</code> command: plan, list, pantry, import.</span></label>
+        <label class="opt group block border-y border-line py-3.5 sm:py-5"><input class="sr-only" type="radio" name="surface" value="http"><span class="flex items-center gap-3 font-display text-[26px] leading-none font-semibold tracking-[-0.03em] text-dim-lg transition-colors group-hover:text-ink-2 group-has-checked:text-ink sm:text-[42px]"><span class="w-0 overflow-hidden text-clay-ink transition-[width] duration-300 group-has-checked:w-[0.9em]" aria-hidden="true">→</span>Any app</span><span class="mt-2 hidden pl-[1.6em] text-[14.5px] text-muted group-has-checked:block sm:pl-[2.3em]">A local HTTP API with OpenAPI, for Home Assistant, n8n or Shortcuts.</span></label>
       </fieldset>
 
       <div class="lg:col-span-7" data-reveal style="--d:100ms">
@@ -322,6 +274,17 @@
             <p class="ml-auto w-fit rounded-[12px] rounded-br-[4px] bg-paper-2 px-4 py-2.5">Yes please.</p>
             <span class="chip" data-kind="write"><span class="ico" aria-hidden="true"><svg class="tick" viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span>shopping_list_add</span>
             <p>Done, one lemon is on your list.</p>
+          </div>
+
+          <div data-panel="chatgpt" class="card mx-auto w-full max-w-[520px] space-y-3.5 p-5 text-[14.5px] leading-[1.55]">
+            <p class="ml-auto w-fit max-w-[85%] rounded-[12px] rounded-br-[4px] bg-paper-2 px-4 py-2.5"><span class="font-medium text-clay-ink">@Samsung Food</span> put everything for Sunday’s roast chicken on my list.</p>
+            <span class="chip" data-kind="read"><span class="ico" aria-hidden="true"><svg class="tick" viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span>meal_plan_get</span>
+            <div class="rounded-[10px] border border-line bg-paper p-3.5">
+              <p class="text-[13px] text-muted">Samsung Food wants to change data</p>
+              <p class="mt-1 font-mono text-[12.5px] text-ink">shopping_list_add_recipe</p>
+              <div class="mt-3 flex gap-2" aria-hidden="true"><span class="grid h-8 place-items-center rounded-[7px] bg-ink px-3.5 text-[13px] font-semibold text-paper">Confirm</span><span class="grid h-8 place-items-center rounded-[7px] border border-line-strong px-3.5 text-[13px] font-medium">Deny</span></div>
+            </div>
+            <p class="flex items-center gap-3"><!--@dish:chicken size-12 shrink-0--><span>Added the ingredients for Roast chicken thighs. Rosemary was already on your list.</span></p>
           </div>
 
           <div data-panel="cursor" class="card mx-auto w-full max-w-[560px] overflow-hidden">
@@ -383,15 +346,24 @@ Meal plan 2026-11-19 to 2026-11-21
           </div>
 
         </div>
+        <p class="mt-4 text-[14.5px]">
+          <a class="link" data-panel="claude" href="/setup/claude/">Set up Claude <span aria-hidden="true">→</span></a>
+          <a class="link" data-panel="chatgpt" href="/setup/chatgpt/">Set up ChatGPT <span aria-hidden="true">→</span></a>
+          <a class="link" data-panel="cursor" href="/setup/cursor/#cursor">Set up Cursor <span aria-hidden="true">→</span></a>
+          <a class="link" data-panel="vscode" href="/setup/cursor/#vscode">Set up VS Code <span aria-hidden="true">→</span></a>
+          <a class="link" data-panel="terminal" href="/setup/#first-commands">First commands <span aria-hidden="true">→</span></a>
+          <a class="link" data-panel="http" href="/http-api/">HTTP API guide <span aria-hidden="true">→</span></a>
+        </p>
       </div>
     </div>
 
     <p class="mt-10 flex flex-wrap gap-x-6 gap-y-2 border-t border-line pt-6 text-[14.5px] text-muted" data-reveal>
       <span class="text-ink-2">For developers:</span>
-      <a class="link" href="{{DOCS}}tools.md">All {{TOTAL}} tools</a>
+      <a class="link" href="/tools/">All {{TOTAL}} tools</a>
+      <a class="link" href="/http-api/">HTTP API</a>
+      <a class="link" href="/http-api/#home-assistant">Home Assistant</a>
+      <a class="link" href="/http-api/#n8n">n8n</a>
       <a class="link" href="{{DOCS}}cli.md">CLI reference</a>
-      <a class="link" href="{{DOCS}}http-api.md">HTTP API</a>
-      <a class="link" href="{{DOCS}}mcp-clients.md">Other MCP clients</a>
       <a class="link" href="{{DOCS}}architecture.md">How it works</a>
     </p>
   </div>
@@ -412,6 +384,7 @@ Meal plan 2026-11-19 to 2026-11-21
           <div><dt class="flex items-center gap-2 font-semibold"><span class="kind-dot bg-saffron"></span>{{WRITE}} write</dt><dd class="mt-1 text-muted">Add meals, items, recipes.</dd></div>
           <div><dt class="flex items-center gap-2 font-semibold"><span class="kind-dot bg-tomato"></span>{{DESTRUCTIVE}} destructive</dt><dd class="mt-1 text-muted">Remove, clear or replace.</dd></div>
         </dl>
+        <p class="mt-5 border-t border-line pt-4 text-[14px]"><a class="link" href="/tools/">Every tool and its flag <span aria-hidden="true">→</span></a></p>
       </div>
       <ul class="mt-8 space-y-4 text-[15.5px] leading-relaxed text-ink-2">
         <li class="flex gap-3"><svg class="mt-1 size-[18px] shrink-0 text-clay-ink" viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="9" width="12" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span><strong class="font-semibold text-ink">Your login stays on your machine,</strong> in <code class="text-[13.5px]">~/.samsung-food</code> with owner-only permissions, and renews itself while you use it.</span></li>
@@ -432,9 +405,10 @@ Meal plan 2026-11-19 to 2026-11-21
         <li class="grid grid-cols-[28px_1fr]"><span class="font-display text-[17px] font-semibold text-clay-ink">2</span><span>Log in on the page that opens: one bookmark button on app.samsungfood.com. Samsung has no OAuth, so this hands your session over once.</span></li>
         <li class="grid grid-cols-[28px_1fr]"><span class="font-display text-[17px] font-semibold text-clay-ink">3</span><span>Pick your clients (Claude Code, Claude Desktop, Cursor, VS Code), restart, ask for dinner.</span></li>
       </ol>
-      <p class="mt-8 text-[14.5px] text-muted">Claude Desktop, no terminal: <a class="link" href="https://github.com/derdennis1012/unofficial-samsung-food-mcp/releases/latest/download/unofficial-samsung-food-mcp.mcpb">download the extension</a> and double-click it (<a class="link" href="{{DOCS}}claude-desktop.md">details</a>). No install at all: the <a class="link" href="{{DOCS}}hosted.md">hosted connector</a> (closed beta). <a class="link" href="{{DOCS}}getting-started.md">Full walkthrough</a></p>
+      <p class="mt-8 text-[14.5px] leading-relaxed text-muted">Claude Desktop without a terminal: <a class="link" href="{{MCPB}}">download the extension</a> and double-click it. ChatGPT and claude.ai: the <a class="link" href="/setup/chatgpt/">hosted connector</a> (closed beta).</p>
+      <p class="mt-6"><a href="/setup/" class="btn btn-quiet">Setup guide <span class="arr" aria-hidden="true">→</span></a></p>
     </div>
-    <div class="lg:col-span-7 lg:row-start-1 lg:self-center" data-reveal style="--d:100ms">
+    <div class="lg:col-span-7 lg:row-start-1 lg:pt-3" data-reveal style="--d:100ms">
       <div class="overflow-hidden rounded-[12px] bg-term shadow-[0_30px_60px_-30px_rgba(26,25,21,.45)]">
         <div class="relative border-b border-term-line">
           <button type="button" class="copy-btn" data-copy aria-label="Copy the setup command">Copy</button>
@@ -442,7 +416,7 @@ Meal plan 2026-11-19 to 2026-11-21
         </div>
         <p class="px-5 pt-3 text-[13px] text-term-dim">Or add it by hand:</p>
         <div class="rtabs">
-          <fieldset class="flex overflow-x-auto border-b border-term-line px-2">
+          <fieldset class="flex min-w-0 overflow-x-auto border-b border-term-line px-2 max-sm:[mask-image:linear-gradient(90deg,#000_80%,transparent)]">
             <legend class="sr-only">Choose your client</legend>
             <!--@setup-opts-->
           </fieldset>
@@ -469,10 +443,10 @@ Meal plan 2026-11-19 to 2026-11-21
 <!-- ================================================================ faq -->
 <section id="faq" class="border-t border-line py-20 sm:py-24" aria-labelledby="faq-title">
   <div class="wrap grid grid-cols-1 gap-10 lg:grid-cols-12">
-    <h2 id="faq-title" class="font-display text-[30px] leading-[1.05] font-semibold tracking-[-0.025em] sm:text-[38px] lg:col-span-4" data-reveal>Questions people ask.</h2>
+    <h2 id="faq-title" class="font-display text-[30px] leading-[1.05] font-semibold tracking-[-0.025em] sm:text-[38px] lg:col-span-4" data-reveal>Before you connect your account.</h2>
     <div class="lg:col-span-8" data-reveal style="--d:80ms">
       <!--@faq-->
-      <p class="mt-6 text-[14.5px] text-muted">More in the <a class="link" href="{{DOCS}}faq.md">full FAQ</a>, the <a class="link" href="{{DOCS}}tools.md">tool reference</a> and the <a class="link" href="{{DOCS}}hosted.md">hosted connector guide</a> for ChatGPT and claude.ai.</p>
+      <p class="mt-6 text-[14.5px] text-muted">What is stored, which hosts it talks to, and more: <a class="link" href="/faq/">all questions</a>.</p>
     </div>
   </div>
 </section>
@@ -484,7 +458,7 @@ Meal plan 2026-11-19 to 2026-11-21
       <h2 id="disclaimer-title" class="font-display text-[30px] leading-none font-semibold tracking-[-0.025em] lg:col-span-3">Unofficial.</h2>
       <div class="space-y-3 text-[15.5px] leading-relaxed text-ink-2 lg:col-span-9">
         <p>This project is not affiliated with, endorsed by or supported by Samsung or Whisk. “Samsung Food” is a trademark of its owner.</p>
-        <p>It uses a private, undocumented API that can change or break at any time. Using it may violate Samsung Food’s Terms of Service and could get your account restricted. Write tools change real data, including shared lists and meal plans. Use it at your own risk. <a class="link" href="{{DOCS}}faq.md">FAQ</a></p>
+        <p>It uses a private, undocumented API that can change or break at any time. Using it may violate Samsung Food’s Terms of Service and could get your account restricted. Write tools change real data, including shared lists and meal plans. Use it at your own risk. <a class="link" href="/faq/#is-it-allowed-can-my-account-be-banned">FAQ</a></p>
       </div>
     </div>
   </div>
@@ -492,40 +466,6 @@ Meal plan 2026-11-19 to 2026-11-21
 
 </main>
 
-<!-- ================================================================ footer -->
-<footer class="bg-clay-deep text-on-dark">
-  <div class="wrap grid grid-cols-1 gap-10 py-14 sm:grid-cols-2 lg:grid-cols-12">
-    <div class="lg:col-span-5">
-      <a href="{{BASE}}" class="flex items-center gap-2.5" aria-label="Unofficial Samsung Food MCP, home">
-        <svg class="size-[26px]" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#fbf8f2"/><rect x="7" y="7" width="8" height="8" rx="1.8" fill="#2b1a10"/><rect x="17" y="7" width="8" height="8" rx="1.8" fill="#2b1a10"/><rect x="7" y="17" width="8" height="8" rx="1.8" fill="#2b1a10"/><circle cx="21" cy="21" r="4.6" fill="#cf6a17"/></svg>
-        <span class="font-display text-[17px] tracking-[-0.02em]"><span class="text-on-dark-2">unofficial</span> <span class="font-semibold">Samsung Food MCP</span></span>
-      </a>
-      <p class="mt-4 max-w-[30rem] text-[14px] leading-relaxed text-on-dark-2">MIT licensed. The license covers this code only and grants no rights to Samsung Food, its API, data or trademarks.</p>
-      <p class="mt-3 max-w-[30rem] text-[13px] leading-relaxed text-on-dark-2">This page counts visits with a self-hosted Rybbit: no cookies, no IP address stored, nothing that identifies you. <button type="button" class="underline hover:text-on-dark" data-optout>Turn measurement off</button></p>
-    </div>
-    <ul class="space-y-2.5 text-[14.5px] lg:col-span-2">
-      <li><a class="hover:underline" href="{{DOCS}}getting-started.md">Getting started</a></li>
-      <li><a class="hover:underline" href="{{DOCS}}tools.md">Tool reference</a></li>
-      <li><a class="hover:underline" href="{{DOCS}}cli.md">CLI</a></li>
-      <li><a class="hover:underline" href="{{DOCS}}http-api.md">HTTP API</a></li>
-    </ul>
-    <ul class="space-y-2.5 text-[14.5px] lg:col-span-2">
-      <li><a class="hover:underline" href="{{REPO}}">GitHub</a></li>
-      <li><a class="hover:underline" href="{{REPO}}/blob/main/CHANGELOG.md">Changelog</a></li>
-      <li><a class="hover:underline" href="{{REPO}}/blob/main/SECURITY.md">Security</a></li>
-      <li><a class="hover:underline" href="{{REPO}}/blob/main/CONTRIBUTING.md">Contributing</a></li>
-    </ul>
-    <div class="lg:col-span-3">
-      <p class="text-[14.5px] font-semibold">More from QAD Soft</p>
-      <ul class="mt-2.5 space-y-2.5 text-[14.5px]">
-        <li><a class="hover:underline" href="{{WW_SITE}}" data-track="sister_site_clicked">WeightWatchers MCP</a><span class="block text-[13px] text-on-dark-2">The points side: log the recipes you plan here in WW.</span></li>
-      </ul>
-    </div>
-  </div>
-  <div class="wrap border-t border-white/10 py-5 text-[13.5px] text-on-dark-2">
-    Made by Dennis Bölling · <a class="underline hover:text-on-dark" href="https://qadsoft.dev/projects/samsung-food-mcp">qadsoft.dev</a> · <a class="underline hover:text-on-dark" href="https://github.com/derdennis1012">GitHub</a>
-    · <a class="underline hover:text-on-dark" href="https://buymeacoffee.com/qadsoft" rel="noopener">Buy me a coffee</a>
-  </div>
-</footer>
+<!--@footer-->
 </body>
 </html>

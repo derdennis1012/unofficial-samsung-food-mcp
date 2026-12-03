@@ -17,7 +17,7 @@ onScroll();
 /* ------------------------------------------------------------------ copy buttons */
 for (const btn of $$('[data-copy]')) {
   btn.addEventListener('click', async () => {
-    const src = btn.parentElement.querySelector('[data-copy-src]');
+    const src = (btn.closest('[data-copy-root]') ?? btn.parentElement).querySelector('[data-copy-src]');
     try {
       await navigator.clipboard.writeText(src.innerText.trim());
       btn.textContent = 'Copied';
@@ -27,6 +27,36 @@ for (const btn of $$('[data-copy]')) {
     }
     setTimeout(() => (btn.textContent = 'Copy'), 1600);
   });
+}
+
+/* ------------------------------------------------------------------ mobile menu
+   A <details> element, so it opens without JS. Here it closes on a link click, Escape or a tap outside. */
+const menu = document.querySelector('[data-menu]');
+if (menu) {
+  menu.addEventListener('click', (e) => e.target instanceof Element && e.target.closest('a') && (menu.open = false));
+  addEventListener('keydown', (e) => e.key === 'Escape' && menu.open && ((menu.open = false), menu.querySelector('summary').focus()));
+  document.addEventListener('click', (e) => menu.open && !menu.contains(e.target) && (menu.open = false));
+}
+
+/* ------------------------------------------------------------------ table of contents: mark the section being read */
+const toc = $$('.toc a');
+if (toc.length && 'IntersectionObserver' in window) {
+  const byId = new Map(toc.map((a) => [decodeURIComponent(a.hash.slice(1)), a]));
+  const visible = new Set();
+  const mark = () => {
+    const first = [...byId.keys()].find((id) => visible.has(id));
+    if (!first) return;
+    toc.forEach((a) => a.removeAttribute('aria-current'));
+    byId.get(first).setAttribute('aria-current', 'true');
+  };
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) e.isIntersecting ? visible.add(e.target.id) : visible.delete(e.target.id);
+    mark();
+  }, { rootMargin: '-80px 0px -55% 0px' });
+  for (const id of byId.keys()) {
+    const el = document.getElementById(id);
+    if (el) io.observe(el);
+  }
 }
 
 /* ------------------------------------------------------------------ motion on enter
