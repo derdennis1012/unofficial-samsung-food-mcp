@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `sf completion <bash|zsh|fish>` prints a shell completion script for the commands, subcommands
+  and options. It is generated from the same table the option parser uses.
+
 ## [0.2.2] - 2026-12-02
 
 ### Added

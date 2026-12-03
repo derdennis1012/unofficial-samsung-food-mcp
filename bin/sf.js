@@ -23,6 +23,7 @@
  *   sf describe <method>
  *   sf call <method> '<json>'     raw call (same guard and redaction as the MCP api_call)
  *   sf tools [--json]             all MCP tools with area and access
+ *   sf completion <bash|zsh|fish> print a shell completion script
  *   sf status                     token and schema status
  *   sf schema update              rebuild the API schema
  *   sf serve [--port 8787] [--read-only]   local HTTP API (REST, OpenAPI, MCP over HTTP)
@@ -36,11 +37,7 @@ import { loginWithCredential, renewToken, authStatus } from '../src/core/session
 import { buildSchema, schemaInfo } from '../src/core/schema-build.js';
 import { VERSION } from '../src/core/version.js';
 import { assertRawCallAllowed, redactSecrets } from '../src/tools/core.js';
-
-/** Options that never take a value, so `--yes <id>` keeps <id> as a positional argument. */
-const BOOLEAN_FLAGS = new Set(['yes', 'json', 'open', 'paste', 'dry', 'unscheduled', 'replace', 'read-only', 'allow-raw', 'no-mcp', 'quiet', 'show-key', 'help', 'version', 'no-browser']);
-/** Options that always take a value (`--name value` or `--name=value`). */
-const VALUE_FLAGS = new Set(['days', 'from', 'to', 'date', 'meal', 'recipe', 'list', 'limit', 'title', 'servings', 'seed', 'location', 'depth', 'token', 'host', 'port', 'cors']);
+import { BOOLEAN_FLAGS, VALUE_FLAGS, completionScript } from '../src/core/cli-table.js';
 
 /** Split argv into known --options and positional arguments; `--` ends the options. */
 function parseArgs(args) {
@@ -352,6 +349,9 @@ async function main() {
       : 'not built yet - run: sf schema update';
     return out({ file: AUTH_FILE, token: authStatus(), schema });
   }
+
+  // Prints a completion script for the given shell; no network, no login.
+  if (command === 'completion') return process.stdout.write(completionScript(sub));
 
   if (command === 'tools') {
     const { TOOLS, toolArea, toolAccess } = await import('../src/tools/index.js');
@@ -702,6 +702,7 @@ async function main() {
           '  sf describe <method>            signature',
           "  sf call <method> '<json>'       raw call (credential methods blocked, secrets redacted)",
           '  sf tools [--json]                all MCP tools: area and read-only / write / destructive',
+          '  sf completion <bash|zsh|fish>    print a shell completion script (docs/cli.md)',
           '',
           '  sf serve [--host 127.0.0.1] [--port 8787] [--read-only] [--allow-raw] [--cors <origin>]',
           '                                   local HTTP API: /v1/tools, /openapi.json, /docs, /mcp',
