@@ -1,5 +1,5 @@
 // Visual and accessibility check. Needs the site served (npm run serve).
-//   node scripts/check.mjs [--url http://127.0.0.1:4327/unofficial-samsung-food-mcp/]
+//   node scripts/check.mjs [--url http://127.0.0.1:4327/]
 //
 // Writes to site/.shots/:
 //   <width>-js-<n>.png     full page after the hero animation finished and every section was
@@ -12,7 +12,7 @@ import { chromium } from 'playwright';
 
 const require = createRequire(import.meta.url);
 const i = process.argv.indexOf('--url');
-const URL_ = i > 0 ? process.argv[i + 1] : 'http://127.0.0.1:4327/unofficial-samsung-food-mcp/';
+const URL_ = i > 0 ? process.argv[i + 1] : 'http://127.0.0.1:4327/';
 const OUT = new URL('../.shots/', import.meta.url).pathname;
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });

@@ -23,7 +23,7 @@ const REPO = path.resolve(ROOT, '..');
 const PUB = path.join(ROOT, 'public');
 const BRAND = path.join(REPO, 'assets/brand');
 const SHOTS = path.join(REPO, 'assets/screenshots');
-const SITE = process.env.SITE_URL ?? 'http://127.0.0.1:4327/unofficial-samsung-food-mcp/';
+const SITE = process.env.SITE_URL ?? 'http://127.0.0.1:4327/';
 const CSS = SITE + 'site.css'; // served, so the relative font URLs resolve
 const TOOLS = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/tools.json'), 'utf8'));
 

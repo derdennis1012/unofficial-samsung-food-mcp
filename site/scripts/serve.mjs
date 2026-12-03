@@ -1,5 +1,5 @@
-// Serves site/dist under the GitHub Pages base path (/unofficial-samsung-food-mcp/), with the
-// same 404 behaviour as Pages. No dependencies.
+// Serves site/dist at the root, with a real 404 for unknown paths (like the production nginx).
+// No dependencies.
 //   node scripts/serve.mjs [--port 4327]
 import http from 'node:http';
 import fs from 'node:fs';
@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
-const BASE = '/unofficial-samsung-food-mcp/';
+const BASE = '/';
 const i = process.argv.indexOf('--port');
 const PORT = Number(i > 0 ? process.argv[i + 1] : process.env.PORT ?? 4327);
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.json': 'application/json', '.txt': 'text/plain', '.xml': 'application/xml' };
@@ -15,10 +15,6 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
 http
   .createServer((req, res) => {
     const url = new URL(req.url, 'http://x');
-    if (url.pathname === '/' || url.pathname === BASE.slice(0, -1)) {
-      res.writeHead(302, { Location: BASE });
-      return res.end();
-    }
     let file = null;
     if (url.pathname.startsWith(BASE)) {
       const rel = decodeURIComponent(url.pathname.slice(BASE.length));

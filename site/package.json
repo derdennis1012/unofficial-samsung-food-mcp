@@ -2,7 +2,7 @@
   "name": "samsung-food-mcp-site",
   "private": true,
   "type": "module",
-  "description": "Project website for samsung-food-mcp (GitHub Pages)",
+  "description": "Project website for samsung-food-mcp (samsung-food-mcp.qadsoft.dev)",
   "scripts": {
     "build": "node scripts/build.mjs",
     "dev": "node scripts/build.mjs --watch",

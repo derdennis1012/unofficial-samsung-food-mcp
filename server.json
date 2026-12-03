@@ -8,7 +8,7 @@
     "source": "github"
   },
   "version": "0.2.2",
-  "websiteUrl": "https://derdennis1012.github.io/unofficial-samsung-food-mcp/",
+  "websiteUrl": "https://samsung-food-mcp.qadsoft.dev/",
   "packages": [
     {
       "registryType": "npm",
