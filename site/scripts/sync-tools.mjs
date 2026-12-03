@@ -12,9 +12,9 @@ const AREAS = [
   ['lists', 'Shopping lists', (n) => n.startsWith('shopping_list')],
   ['recipes', 'Recipes', (n) => n.startsWith('recipe_')],
   ['collections', 'Collections', (n) => n.startsWith('collection')],
-  ['pantry', 'Pantry', (n) => n.startsWith('pantry_')],
+  ['pantry', 'Pantry', (n) => n.startsWith('pantry_') || n === 'groceries_bought'],
   ['food', 'Food and nutrition', (n) => /^(food_|foodlog_|nutrition_)/.test(n)],
-  ['account', 'Account', (n) => /^(account_|auth_)/.test(n)],
+  ['account', 'Account and login', (n) => /^(account_|auth_)/.test(n)],
   ['raw', 'Raw API access', (n) => n.startsWith('api_')],
 ];
 

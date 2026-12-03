@@ -1,9 +1,9 @@
 {
   "generatedFrom": "src/tools/*.js",
   "totals": {
-    "all": 89,
-    "read": 41,
-    "write": 32,
+    "all": 93,
+    "read": 42,
+    "write": 35,
     "destructive": 16
   },
   "areas": [
@@ -249,7 +249,7 @@
           "name": "recipe_get",
           "kind": "read",
           "idempotent": true,
-          "summary": "Fetches a recipe with ingredients, instructions and nutrition."
+          "summary": "Fetches a recipe with ingredients, instructions, step-linked ingredients (when present) and nutrition."
         },
         {
           "name": "recipe_similar",
@@ -453,13 +453,31 @@
           "name": "pantry_update",
           "kind": "write",
           "idempotent": true,
-          "summary": "Changes the expiry date, name or storage location of a pantry entry."
+          "summary": "Changes the expiry date, name, storage location or place of a pantry entry."
         },
         {
           "name": "pantry_consume",
           "kind": "destructive",
           "idempotent": true,
           "summary": "Marks pantry entries as consumed, undoes that, or deletes them entirely."
+        },
+        {
+          "name": "groceries_bought",
+          "kind": "write",
+          "idempotent": false,
+          "summary": "Use this when the user says they bought, purchased or brought home food (\"I bought ...\", \"habe heute ..."
+        },
+        {
+          "name": "pantry_places",
+          "kind": "read",
+          "idempotent": true,
+          "summary": "Lists the user's own storage places (e.g."
+        },
+        {
+          "name": "pantry_places_set",
+          "kind": "write",
+          "idempotent": true,
+          "summary": "Replaces the list of storage places (read pantry_places first and send the complete list; [] removes all)."
         }
       ]
     },
@@ -531,7 +549,7 @@
     },
     {
       "id": "account",
-      "label": "Account",
+      "label": "Account and login",
       "tools": [
         {
           "name": "account_info",
@@ -550,6 +568,12 @@
           "kind": "write",
           "idempotent": true,
           "summary": "Logs in with a browser session: validates the value, renews it to learn the expiry and stores it."
+        },
+        {
+          "name": "auth_login_browser",
+          "kind": "write",
+          "idempotent": true,
+          "summary": "Starts a login without any copy and paste: opens a page on this computer in the default browser where the user confirms the Samsung Food login with one click."
         },
         {
           "name": "account_settings_get",
