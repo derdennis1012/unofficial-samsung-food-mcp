@@ -163,3 +163,55 @@ test('the completion table matches the help text and the option parser', async (
     assert.doesNotMatch(res.stderr, /Unknown option/, flag);
   }
 });
+
+test('the completion table lists exactly the subcommands bin/sf.js dispatches on', async () => {
+  const { COMMAND_TABLE } = await import('../src/core/cli-table.js');
+  const src = fs.readFileSync(path.join(root, 'bin/sf.js'), 'utf8');
+  // The `case '<command>': {` block of the dispatch switch, up to the next case.
+  const block = (name) => {
+    const start = src.indexOf(`case '${name}': {`);
+    assert.ok(start >= 0, `no case '${name}' in bin/sf.js`);
+    const next = src.indexOf('\n    case ', start + 1);
+    return src.slice(start, next < 0 ? undefined : next);
+  };
+  for (const name of ['plan', 'list', 'pantry']) {
+    const body = block(name);
+    const dispatched = new Set([...body.matchAll(/sub === '([a-z-]+)'/g)].map((m) => m[1]));
+    for (const m of body.matchAll(/\[((?:'[a-z-]+',? ?)+)\]\.includes\(sub\)/g)) for (const w of m[1].matchAll(/'([a-z-]+)'/g)) dispatched.add(w[1]);
+    assert.deepEqual([...dispatched].sort(), [...COMMAND_TABLE[name]].sort(), `sf ${name}: bin/sf.js and the completion table differ`);
+  }
+  assert.deepEqual(COMMAND_TABLE.schema, ['update']);
+  assert.ok(src.includes("sub !== 'update'"));
+});
+
+/** Runs the generated bash completion for a command line (cursor on the last word) and returns the candidates. */
+function bashComplete(...words) {
+  const script = sf('completion', 'bash').stdout;
+  const driver = `eval "$SCRIPT"\nCOMP_WORDS=("$@")\nCOMP_CWORD=$(( $# - 1 ))\n_sf\nprintf '%s\\n' "\${COMPREPLY[@]}"`;
+  const res = spawnSync('bash', ['-c', driver, 'sf-test', ...words], { env: { ...process.env, SCRIPT: script }, encoding: 'utf8', timeout: 15000 });
+  assert.equal(res.status, 0, res.stderr);
+  return res.stdout.split('\n').filter(Boolean);
+}
+
+test('the bash completion completes commands, subcommands and options when run', { skip: process.platform === 'win32' && 'bash is not available on Windows' }, async () => {
+  const { COMMAND_TABLE } = await import('../src/core/cli-table.js');
+  assert.deepEqual(bashComplete('sf', 'pan'), ['pantry']);
+  assert.deepEqual(bashComplete('sf', ''), Object.keys(COMMAND_TABLE));
+  assert.deepEqual(bashComplete('sf', 'pantry', '').sort(), [...COMMAND_TABLE.pantry].sort());
+  assert.deepEqual(bashComplete('sf', 'pantry', 'c'), ['consume']);
+  assert.deepEqual(bashComplete('sf', 'plan', 'pre'), ['previously']);
+  // Options before the command do not shift the position, and option values are skipped.
+  assert.deepEqual(bashComplete('sf', '--json', 'pantry', '').sort(), [...COMMAND_TABLE.pantry].sort());
+  assert.deepEqual(bashComplete('sf', '--days', '3', 'list', 'd'), ['delete']);
+  assert.deepEqual(bashComplete('sf', '--days=3', 'list', 'd'), ['delete']);
+  // No subcommand offered after one is chosen, or in place of an option value.
+  assert.deepEqual(bashComplete('sf', 'pantry', 'add', ''), []);
+  assert.deepEqual(bashComplete('sf', 'plan', '--days', ''), []);
+  assert.ok(bashComplete('sf', '--ye').includes('--yes'));
+});
+
+test('the fish completion offers subcommands only until one is chosen', () => {
+  const lines = sf('completion', 'fish').stdout.split('\n');
+  const pantry = lines.find((l) => l.includes('__fish_seen_subcommand_from pantry'));
+  assert.match(pantry, /; and not __fish_seen_subcommand_from add move expiry use consume unuse rm delete"/);
+});

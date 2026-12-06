@@ -1,8 +1,9 @@
 /**
  * The CLI's command table: top-level commands with their subcommands, and the option names.
  * bin/sf.js parses its options from these sets, and `sf completion` prints its scripts from this
- * table, so the completions cannot drift from what the parser accepts. test/cli.test.js also checks
- * the table against the help text.
+ * table. The subcommands are dispatched by `sub === '…'` branches in bin/sf.js, not read from here,
+ * so test/cli.test.js parses those branches and fails when they differ from this table; it also
+ * checks the table against the help text.
  */
 
 /** Options that never take a value, so `--yes <id>` keeps <id> as a positional argument. */
@@ -21,14 +22,14 @@ export const COMMAND_TABLE = {
   status: [],
   whoami: [],
   schema: ['update'],
-  plan: ['add', 'move', 'rm', 'clear', 'again', 'templates', 'template'],
-  list: ['add', 'recipe', 'check', 'uncheck', 'rm', 'all'],
+  plan: ['add', 'move', 'rm', 'delete', 'clear', 'again', 'previously', 'templates', 'template'],
+  list: ['add', 'recipe', 'check', 'uncheck', 'rm', 'delete', 'all'],
   search: [],
   discover: [],
   recipe: [],
   import: [],
   collections: [],
-  pantry: ['add', 'move', 'expiry', 'use', 'unuse', 'rm'],
+  pantry: ['add', 'move', 'expiry', 'use', 'consume', 'unuse', 'rm', 'delete'],
   storage: [],
   methods: [],
   describe: [],
@@ -44,23 +45,43 @@ const commands = () => Object.keys(COMMAND_TABLE);
 const flagNames = () => [...BOOLEAN_FLAGS, ...VALUE_FLAGS].sort().map((f) => `--${f}`);
 const withSubs = () => Object.entries(COMMAND_TABLE).filter(([, subs]) => subs.length);
 
+const valueFlagNames = () => [...VALUE_FLAGS].sort().map((f) => `--${f}`);
+
 function bash() {
   const cases = withSubs()
-    .map(([name, subs]) => `    ${name}) COMPREPLY=($(compgen -W "${subs.join(' ')}" -- "$cur")) ;;`)
+    .map(([name, subs]) => `        ${name}) COMPREPLY=($(compgen -W "${subs.join(' ')}" -- "$cur")) ;;`)
     .join('\n');
   return `# bash completion for sf. Load it with:  eval "$(sf completion bash)"
 _sf() {
-  local cur="\${COMP_WORDS[COMP_CWORD]}"
+  local cur="\${COMP_WORDS[COMP_CWORD]}" prev="" i w skip=0
+  local -a pos=()
+  COMPREPLY=()
+  (( COMP_CWORD > 0 )) && prev="\${COMP_WORDS[COMP_CWORD-1]}"
   if [[ "$cur" == --* ]]; then
     COMPREPLY=($(compgen -W "${flagNames().join(' ')}" -- "$cur"))
     return
   fi
-  if [ "$COMP_CWORD" -eq 1 ]; then
+  # A value that belongs to an option (--days 7, --days=7) is not a command or subcommand.
+  case "$prev" in
+    ${valueFlagNames().join('|')}|=) return ;;
+  esac
+  # The words before the cursor that are neither options nor option values.
+  for ((i = 1; i < COMP_CWORD; i++)); do
+    w="\${COMP_WORDS[i]}"
+    if (( skip )); then
+      [[ "$w" == "=" ]] || skip=0
+      continue
+    fi
+    case "$w" in
+      ${valueFlagNames().join('|')}) skip=1 ;;
+      -*) ;;
+      *) pos+=("$w") ;;
+    esac
+  done
+  if [ "\${#pos[@]}" -eq 0 ]; then
     COMPREPLY=($(compgen -W "${commands().join(' ')}" -- "$cur"))
-    return
-  fi
-  if [ "$COMP_CWORD" -eq 2 ]; then
-    case "\${COMP_WORDS[1]}" in
+  elif [ "\${#pos[@]}" -eq 1 ]; then
+    case "\${pos[0]}" in
 ${cases}
     esac
   fi
@@ -71,19 +92,39 @@ complete -F _sf sf
 
 function zsh() {
   const cases = withSubs()
-    .map(([name, subs]) => `        ${name}) compadd -- ${subs.join(' ')} ;;`)
+    .map(([name, subs]) => `      ${name}) compadd -- ${subs.join(' ')} ;;`)
     .join('\n');
   return `#compdef sf
 # zsh completion for sf. Load it with:  eval "$(sf completion zsh)"  (after compinit)
 _sf() {
+  local i w skip=0
+  local -a pos
+  pos=()
   if [[ "$words[CURRENT]" == --* ]]; then
     compadd -- ${flagNames().join(' ')}
     return
   fi
-  if (( CURRENT == 2 )); then
+  # An option's value (--days 7) is not a command or subcommand.
+  case "$words[CURRENT-1]" in
+    ${valueFlagNames().join('|')}) return ;;
+  esac
+  # The words before the cursor that are neither options nor option values.
+  for ((i = 2; i < CURRENT; i++)); do
+    w="$words[i]"
+    if (( skip )); then
+      skip=0
+      continue
+    fi
+    case "$w" in
+      ${valueFlagNames().join('|')}) skip=1 ;;
+      -*) ;;
+      *) pos+=("$w") ;;
+    esac
+  done
+  if (( \${#pos} == 0 )); then
     compadd -- ${commands().join(' ')}
-  elif (( CURRENT == 3 )); then
-    case "$words[2]" in
+  elif (( \${#pos} == 1 )); then
+    case "$pos[1]" in
 ${cases}
     esac
   fi
@@ -99,7 +140,8 @@ function fish() {
     `complete -c sf -n __fish_use_subcommand -a "${commands().join(' ')}"`,
   ];
   for (const [name, subs] of withSubs()) {
-    lines.push(`complete -c sf -n "__fish_seen_subcommand_from ${name}" -a "${subs.join(' ')}"`);
+    // Offer the subcommands only until one of them is on the line.
+    lines.push(`complete -c sf -n "__fish_seen_subcommand_from ${name}; and not __fish_seen_subcommand_from ${subs.join(' ')}" -a "${subs.join(' ')}"`);
   }
   for (const f of BOOLEAN_FLAGS) lines.push(`complete -c sf -l ${f}`);
   for (const f of VALUE_FLAGS) lines.push(`complete -c sf -l ${f} -r`);

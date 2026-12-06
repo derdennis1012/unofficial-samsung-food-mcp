@@ -9,7 +9,11 @@ All notable changes to this project are documented here. The format follows
 ### Added
 
 - `sf completion <bash|zsh|fish>` prints a shell completion script for the commands, subcommands
-  and options. It is generated from the same table the option parser uses.
+  and options. It is generated from the same table the option parser uses. Thanks to
+  [@omarelshamy25x](https://github.com/omarelshamy25x) in [#17](https://github.com/derdennis1012/unofficial-samsung-food-mcp/pull/17).
+  Subcommands are offered after leading options (`sf --json pantry <TAB>`) and, in fish, only until
+  one is chosen; a test runs the bash script and another compares the table with the commands
+  `bin/sf.js` handles (`pantry consume`, `plan delete`, `plan previously`, `list delete` included).
 
 ## [0.2.2] - 2026-12-02
 
