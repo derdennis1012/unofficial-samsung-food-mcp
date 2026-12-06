@@ -130,3 +130,36 @@ test('help mentions --version, tools and the --json rule', () => {
   assert.match(res.stdout, /sf tools/);
   assert.match(res.stdout, /add --json for the raw JSON/);
 });
+
+test('sf completion prints a script for bash, zsh and fish without a login', () => {
+  for (const [shell, marker] of [['bash', 'complete -F _sf sf'], ['zsh', 'compdef _sf sf'], ['fish', 'complete -c sf']]) {
+    const res = sf('completion', shell);
+    assert.equal(res.status, 0, res.stderr);
+    assert.ok(res.stdout.includes(marker), `${shell}: ${res.stdout.slice(0, 80)}`);
+    for (const word of ['pantry', 'whoami', 'completion', 'unuse', 'json']) assert.ok(res.stdout.includes(word), `${shell} misses ${word}`);
+  }
+});
+
+test('sf completion rejects a missing or unknown shell', () => {
+  for (const args of [['completion'], ['completion', 'powershell']]) {
+    const res = sf(...args);
+    assert.equal(res.status, 1, args.join(' '));
+    assert.match(res.stderr, /Usage: sf completion <bash\|zsh\|fish>/);
+  }
+});
+
+test('the completion table matches the help text and the option parser', async () => {
+  const { COMMAND_TABLE, BOOLEAN_FLAGS, VALUE_FLAGS } = await import('../src/core/cli-table.js');
+  const help = sf('help').stdout;
+  const documented = new Set([...help.matchAll(/^ {2}sf ([a-z][a-z-]*)/gm)].map((m) => m[1]));
+  for (const name of documented) assert.ok(name in COMMAND_TABLE, `help lists "sf ${name}" but the completion table has no such command`);
+  for (const name of Object.keys(COMMAND_TABLE)) {
+    if (name === 'help') continue;
+    assert.ok(documented.has(name), `the completion table has "${name}" but the help text does not list it`);
+  }
+  // Every option the table offers is accepted by the parser (a bad one is "Unknown option").
+  for (const flag of [...BOOLEAN_FLAGS, ...VALUE_FLAGS]) {
+    const res = sf('help', BOOLEAN_FLAGS.has(flag) ? `--${flag}` : `--${flag}=x`);
+    assert.doesNotMatch(res.stderr, /Unknown option/, flag);
+  }
+});

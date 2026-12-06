@@ -32,7 +32,6 @@ safe use case.
 ## Quality and tooling
 
 - More offline tests around token parsing and renewal edge cases. **good first issue**
-- CLI shell completion (bash, zsh, fish). **good first issue**
 - CLI commands for areas that only have MCP tools today (collections beyond listing, notes).
 - Docker image for running the MCP server.
 - A published JSON Schema or test fixtures for tool outputs, so clients can rely on them.

@@ -99,6 +99,24 @@ All list commands use the primary list unless `--list <listId>` is given.
 | `sf pantry rm <itemId> ... [--yes]` | Delete entries. Asks first. |
 | `sf storage "<name>"` | Storage locations and shelf life of a food, from the food graph. |
 
+## Shell completion
+
+| Command | What it does |
+|---|---|
+| `sf completion <bash\|zsh\|fish>` | Print a completion script for commands, subcommands (`sf pantry <TAB>`) and `--options`. Needs no login and no network. |
+
+```bash
+# bash: add to ~/.bashrc
+eval "$(sf completion bash)"
+# zsh: add to ~/.zshrc, after compinit
+eval "$(sf completion zsh)"
+# fish
+sf completion fish > ~/.config/fish/completions/sf.fish
+```
+
+The scripts are generated from `src/core/cli-table.js`, the same table that `bin/sf.js` takes its
+options from.
+
 ## Raw API access
 
 | Command | What it does |
