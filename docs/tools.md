@@ -683,13 +683,14 @@ Example arguments:
 
 **write**
 
-Extracts a recipe from any website and saves it to the account. With dryRun it only parses, without saving.
+Extracts a recipe from any website and saves it to the account. With dryRun it only parses, without saving (the result shows the detected language). The language of the website is used for the saved recipe; pass language only to override it.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `url` | string | yes |  |
 | `dryRun` | boolean | no |  |
 | `collectionIds` | string[] | no | (max 50 items) |
+| `language` | string | no | Two-letter code of the language the recipe TEXT is written in, e.g. "de" for German, "en" for English. Always set it to the language of name, ingredients and instructions: Samsung Food does not recognize the ingredients (no product matching, nutrition or shopping list links) when a recipe is saved in the wrong language. Default: the language of the imported recipe, the existing one on update, otherwise guessed from the text or the configured locale |
 
 Example arguments:
 
@@ -701,7 +702,7 @@ Example arguments:
 
 **write**
 
-Creates a custom recipe. With recipeId an existing recipe is overwritten. Each instruction step can be a plain string or an object { text, ingredients } linking exact lines from the ingredients list to that step (or ingredientIndexes for 0-based indexes when duplicate ingredient lines exist).
+Creates a custom recipe. Set language to the language the recipe text is written in (e.g. "de" for German), otherwise Samsung Food may not recognize the ingredients. With recipeId an existing recipe is overwritten. Each instruction step can be a plain string or an object { text, ingredients } linking exact lines from the ingredients list to that step (or ingredientIndexes for 0-based indexes when duplicate ingredient lines exist).
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
@@ -715,6 +716,7 @@ Creates a custom recipe. With recipeId an existing recipe is overwritten. Each i
 | `images` | string[] | no | (max 10 items) |
 | `collectionIds` | string[] | no | (max 50 items) |
 | `recipeId` | string | no | (max length 200) |
+| `language` | string | no | Two-letter code of the language the recipe TEXT is written in, e.g. "de" for German, "en" for English. Always set it to the language of name, ingredients and instructions: Samsung Food does not recognize the ingredients (no product matching, nutrition or shopping list links) when a recipe is saved in the wrong language. Default: the language of the imported recipe, the existing one on update, otherwise guessed from the text or the configured locale |
 
 Example arguments:
 
@@ -742,7 +744,7 @@ Example arguments:
 
 **write**, idempotent
 
-Changes fields of one of YOUR OWN recipes (created with recipe_create or imported); everything not passed stays as it is. Passing ingredients or instructions replaces the whole list. Each instruction step can be a plain string or { text, ingredients } linking exact lines from the recipe ingredients list (existing or newly passed), or { text, ingredientIndexes } for 0-based indexes. Recipes of other users are rejected. The returned recipe.id is the one to use from now on (normally unchanged).
+Changes fields of one of YOUR OWN recipes (created with recipe_create or imported); everything not passed stays as it is. Passing ingredients or instructions replaces the whole list. Each instruction step can be a plain string or { text, ingredients } linking exact lines from the recipe ingredients list (existing or newly passed), or { text, ingredientIndexes } for 0-based indexes. Recipes of other users are rejected. The existing language of the recipe is kept unless you pass language (set it to the language of the texts you pass). The returned recipe.id is the one to use from now on (normally unchanged).
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
@@ -757,6 +759,7 @@ Changes fields of one of YOUR OWN recipes (created with recipe_create or importe
 | `images` | string[] | no | replaces the images (min 1 items, max 10 items) |
 | `sourceName` | string | no | source name (max length 200) |
 | `sourceUrl` | string | no |  |
+| `language` | string | no | Two-letter code of the language the recipe TEXT is written in, e.g. "de" for German, "en" for English. Always set it to the language of name, ingredients and instructions: Samsung Food does not recognize the ingredients (no product matching, nutrition or shopping list links) when a recipe is saved in the wrong language. Default: the language of the imported recipe, the existing one on update, otherwise guessed from the text or the configured locale |
 
 Example arguments:
 

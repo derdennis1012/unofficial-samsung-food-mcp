@@ -6,6 +6,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Recipes in other languages than the locale lost their ingredient recognition: `recipe_create`,
+  `recipe_update` and `recipe_import_url` always saved the recipe with the language of the locale
+  (`en` by default), so Samsung Food did not match the ingredients of a German recipe to products.
+  They now take an optional two-letter `language`. Without it, an import uses the language of the
+  parsed recipe, an update keeps the language the recipe already has, and otherwise clearly German
+  text is detected before falling back to the locale. `recipe_import_url` with `dryRun` shows the
+  detected language. Updating a recipe keeps its images (the API returns them as
+  `{ original, responsive }`; a test covers both shapes).
+
 ### Added
 
 - `sf completion <bash|zsh|fish>` prints a shell completion script for the commands, subcommands
