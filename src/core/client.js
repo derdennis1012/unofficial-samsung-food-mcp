@@ -104,6 +104,39 @@ const MASK = {
 
 /* ------------------------------------------------------------ Helper functions */
 
+/** A two-letter language code from "de", "DE" or "de-DE"; undefined for anything else. */
+export function languageCode(value) {
+  const code = typeof value === 'string' ? value.trim().split(/[-_]/)[0].toLowerCase() : '';
+  return /^[a-z]{2}$/.test(code) ? code : undefined;
+}
+
+const GERMAN_WORDS = new Set(
+  'und mit der die das dem den ein eine einen für nach oder zum zur ohne dann etwas prise zwiebel zwiebeln knoblauch salz pfeffer mehl eier milch sahne zucker öl bis minuten rühren schneiden'.split(' '),
+);
+const ENGLISH_WORDS = new Set('and with the of until add then cup cups tbsp tsp minutes stir chopped sliced onion garlic flour eggs milk sugar oil'.split(' '));
+
+/**
+ * Last-resort guess for recipe texts that carry no language: returns "de" when the words are
+ * clearly German, otherwise undefined (the caller falls back to the locale). Samsung Food only
+ * recognizes ingredients in the language the recipe is saved with, so a German text saved as "en"
+ * stays unanalyzed.
+ */
+export function detectLanguage(texts) {
+  const words = texts
+    .map((t) => (typeof t === 'string' ? t : t?.text))
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase()
+    .match(/\p{L}+/gu) ?? [];
+  let de = 0;
+  let en = 0;
+  for (const w of words) {
+    if (GERMAN_WORDS.has(w) || /[äöüß]/.test(w)) de++;
+    if (ENGLISH_WORDS.has(w)) en++;
+  }
+  return de >= 3 && de > en * 2 ? 'de' : undefined;
+}
+
 /** "2026-09-21" or Date → { year, month, day } */
 export function toProtoDate(value) {
   if (value == null) throw new Error('Date missing');
@@ -807,7 +840,7 @@ export class SamsungFood {
       url,
       recipeMask: { paths: MASK.recipeFull },
     });
-    if (res.recipe) return { status: 'ok', recipe: normalizeRecipe(res.recipe, { full: true }) };
+    if (res.recipe) return { status: 'ok', recipe: { ...normalizeRecipe(res.recipe, { full: true }), language: languageCode(res.recipe.language) ?? null } };
     return { status: 'partial', recipe: res.partiallyParsed ?? null };
   }
 
@@ -829,7 +862,7 @@ export class SamsungFood {
       sourceUrl,
       sourceName,
       collectionIds,
-      language = this.locale.split('-')[0].toLowerCase(),
+      language,
     } = data;
 
     if (!name) throw new Error('name is required');
@@ -847,7 +880,11 @@ export class SamsungFood {
       ...(sourceUrl || sourceName
         ? { source: { ...(sourceName ? { displayName: sourceName } : {}), ...(sourceUrl ? { sourceRecipeUrl: sourceUrl } : {}) } }
         : {}),
-      language,
+      // explicit > language of the recipe > guessed from the text > locale
+      language:
+        languageCode(language) ??
+        detectLanguage([name, description, ...ingredients, ...resolvedInstructions]) ??
+        languageCode(this.locale),
     };
 
     const res = await this.call('whisk.x.recipe.v1.RecipeAPI/SaveRecipe', {
@@ -860,7 +897,7 @@ export class SamsungFood {
   }
 
   /** Import a recipe from a URL and save it directly. */
-  async importRecipe(url, { collectionIds } = {}) {
+  async importRecipe(url, { collectionIds, language } = {}) {
     const extracted = await this.extractRecipe(url);
     if (extracted.status !== 'ok' || !extracted.recipe) {
       throw new Error(`Recipe could not be parsed: ${url}`);
@@ -876,6 +913,7 @@ export class SamsungFood {
       sourceUrl: url,
       sourceName: r.source?.name,
       collectionIds,
+      language: language ?? r.language ?? undefined,
     });
   }
 

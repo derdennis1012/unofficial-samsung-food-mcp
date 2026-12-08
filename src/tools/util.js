@@ -86,3 +86,13 @@ export function defineTool({ name, description, kind, schema = z.object({}), han
   if (!KINDS[kind]) throw new Error(`tool ${name}: unknown kind ${kind}`);
   return { name, description, annotations: { ...KINDS[kind], ...(idempotent === undefined ? {} : { idempotentHint: idempotent }) }, schema: schema.strict(), handler, example, needsClient };
 }
+
+/** Language of a recipe's text; Samsung Food only recognizes the ingredients in that language. */
+export const recipeLanguageSchema = () =>
+  z
+    .string()
+    .regex(/^[a-z]{2}$/, 'two-letter language code such as en or de')
+    .optional()
+    .describe(
+      'Two-letter code of the language the recipe TEXT is written in, e.g. "de" for German, "en" for English. Always set it to the language of name, ingredients and instructions: Samsung Food does not recognize the ingredients (no product matching, nutrition or shopping list links) when a recipe is saved in the wrong language. Default: the language of the imported recipe, the existing one on update, otherwise guessed from the text or the configured locale',
+    );

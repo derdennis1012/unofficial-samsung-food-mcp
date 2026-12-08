@@ -8,9 +8,10 @@ import './setup.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import '../src/api/index.js';
-import { SamsungFood } from '../src/core/client.js';
+import { SamsungFood, detectLanguage, languageCode } from '../src/core/client.js';
 import { readSchema } from '../src/core/schema-build.js';
 import { tools as recipeTools } from '../src/tools/recipes.js';
+import { coreTools } from '../src/tools/core.js';
 import { tools as foodTools } from '../src/tools/food.js';
 import { foodLogIdFor } from '../src/api/food.js';
 
@@ -879,4 +880,142 @@ test('tool handlers wire the arguments through to the client', async () => {
   assert.deepEqual(await run('recipe_recent_queries', {}), { queries: ['a'] });
   await run('recipe_health_recommend', { from: '2026-11-02' });
   assert.deepEqual(calls.at(-1).request.mealTimes, [1, 2, 3], 'defaults to breakfast, lunch, dinner');
+});
+
+/* ------------------------------------------------------- recipe language */
+
+/** Mini schema for SaveRecipe / UpdateRecipe / GetRecipe / ExtractRecipe; `store` is what GetRecipe and ExtractRecipe return. */
+function languageClient(store) {
+  const F = (n, name, type, extra = {}) => ({ n, name, type, ...extra });
+  const schema = {
+    rpcs: {
+      [`${R}RecipeAPI/SaveRecipe`]: {
+        request: [F(1, 'recipeId', 'string'), F(2, 'payload', 'message', { ref: 'payload' }), F(5, 'recipeMask', 'message', { ref: 'mask' })],
+        response: [F(1, 'recipe', 'message', { ref: 'recipe' })],
+      },
+      [`${R}RecipeAPI/GetRecipe`]: {
+        request: [F(1, 'recipeId', 'string'), F(2, 'recipeMask', 'message', { ref: 'mask' })],
+        response: [F(1, 'recipe', 'message', { ref: 'recipe' })],
+      },
+      [`${R}RecipeAPI/UpdateRecipe`]: {
+        request: [F(1, 'recipeId', 'string'), F(3, 'updateMask', 'message', { ref: 'mask' }), F(4, 'payload', 'message', { ref: 'payload' }), F(2, 'recipeMask', 'message', { ref: 'mask' })],
+        response: [F(2, 'recipe', 'message', { ref: 'recipe' })],
+      },
+      [`${R}RecipeAPI/ExtractRecipe`]: {
+        request: [F(1, 'url', 'string'), F(2, 'recipeMask', 'message', { ref: 'mask' })],
+        response: [F(1, 'recipe', 'message', { ref: 'recipe' })],
+      },
+    },
+    messages: {
+      mask: [F(1, 'paths', 'string', { repeated: true })],
+      img: [F(1, 'url', 'string')],
+      rImg: [F(1, 'original', 'message', { ref: 'img' }), F(2, 'responsive', 'message', { ref: 'img' })],
+      ing: [F(1, 'text', 'string'), F(3, 'id', 'string')],
+      user: [F(1, 'owner', 'bool')],
+      wStep: [F(1, 'text', 'string')],
+      src: [F(1, 'displayName', 'string'), F(2, 'sourceRecipeUrl', 'string')],
+      payload: [
+        F(1, 'name', 'string'), F(3, 'ingredients', 'message', { ref: 'ing', repeated: true }), F(4, 'instructions', 'message', { ref: 'wStep', repeated: true }),
+        F(5, 'images', 'message', { ref: 'img', repeated: true }), F(8, 'source', 'message', { ref: 'src' }), F(9, 'language', 'string'),
+      ],
+      recipe: [
+        F(1, 'id', 'string'), F(2, 'name', 'string'), F(4, 'ingredients', 'message', { ref: 'ing', repeated: true }),
+        F(6, 'images', 'message', { ref: 'rImg', repeated: true }), F(16, 'language', 'string'), F(17, 'user', 'message', { ref: 'user' }),
+      ],
+    },
+  };
+  const calls = [];
+  const sf = new SamsungFood({
+    schema,
+    token: 'fake',
+    locale: 'en-US',
+    transport: {
+      call: async (method, payload) => {
+        const rpc = sf.codec.rpc(method);
+        calls.push({ method, request: sf.codec.decodeMessage(rpc.request, payload) });
+        return sf.codec.encodeMessage(rpc.response, { recipe: store });
+      },
+    },
+  });
+  return { sf, calls };
+}
+
+const GERMAN = {
+  name: 'Kürbissuppe',
+  ingredients: ['500 g Hokkaido Kürbis', '1 Zwiebel', '1 Prise Salz und Pfeffer'],
+  instructions: ['Den Kürbis schneiden und mit der Zwiebel andünsten.', 'Mit Brühe aufgießen und pürieren.'],
+};
+
+test('detectLanguage recognizes German texts and leaves English and short texts alone', () => {
+  assert.equal(detectLanguage([GERMAN.name, ...GERMAN.ingredients, ...GERMAN.instructions]), 'de');
+  assert.equal(detectLanguage(['Pumpkin soup', '1 onion, chopped', 'Cook the pumpkin with the onion and add stock.']), undefined);
+  assert.equal(detectLanguage(['Pizza', '1 Mozzarella']), undefined, 'too little evidence');
+  assert.equal(detectLanguage([{ text: 'Mehl und Zucker mit Eiern' }, undefined, null]), 'de', 'step objects and gaps');
+  assert.equal(languageCode('de-DE'), 'de');
+  assert.equal(languageCode('DE'), 'de');
+  assert.equal(languageCode('german'), undefined);
+  assert.equal(languageCode(undefined), undefined);
+});
+
+test('recipe_create, recipe_update and recipe_import_url accept a two-letter language', () => {
+  for (const name of ['recipe_update', 'recipe_import_url', 'recipe_create']) {
+    const t = [...recipeTools, ...coreTools].find((x) => x.name === name);
+    assert.equal(t.schema.safeParse({ ...t.example, language: 'de' }).success, true, name);
+    assert.equal(t.schema.safeParse({ ...t.example, language: 'german' }).success, false, `${name} rejects words`);
+    assert.equal(t.schema.safeParse({ ...t.example, language: 'DE' }).success, false, `${name} rejects upper case`);
+    assert.match(t.schema.shape.language.description, /Samsung Food does not recognize the ingredients/);
+  }
+});
+
+test('saveRecipe: explicit language wins, then German text is detected, then the locale', async () => {
+  const { sf, calls } = languageClient({ id: '107new', name: 'x' });
+  await sf.saveRecipe({ ...GERMAN, language: 'fr' });
+  assert.equal(calls.at(-1).request.payload.language, 'fr');
+  await sf.saveRecipe(GERMAN);
+  assert.equal(calls.at(-1).request.payload.language, 'de', 'German text is not saved as en');
+  await sf.saveRecipe({ name: 'Soup', ingredients: ['1 onion'], instructions: ['Cook.'] });
+  assert.equal(calls.at(-1).request.payload.language, 'en', 'locale as the last resort');
+});
+
+test('importRecipe takes the language of the extracted recipe, an explicit one overrides it', async () => {
+  const { sf, calls } = languageClient({ id: '107x', name: 'Carbonara', language: 'de', ingredients: [{ text: '200 g Spaghetti' }] });
+  assert.equal((await sf.extractRecipe('https://www.lecker.de/x')).recipe.language, 'de');
+  await sf.importRecipe('https://www.lecker.de/x');
+  assert.equal(calls.at(-1).request.payload.language, 'de');
+  await sf.importRecipe('https://www.lecker.de/x', { language: 'en' });
+  assert.equal(calls.at(-1).request.payload.language, 'en');
+});
+
+test('updateRecipe keeps the stored language, a given language replaces it', async () => {
+  const stored = { id: '107own', name: 'Kürbissuppe', language: 'de', user: { owner: true }, ingredients: [{ id: '0', text: '1 Zwiebel' }] };
+  const { sf, calls } = languageClient(stored);
+  const out = await sf.updateRecipe('107own', { name: 'Kürbiscremesuppe' });
+  assert.equal(calls.at(-1).request.payload.language, 'de', 'not reset to the locale en');
+  assert.deepEqual(out.updated, ['name']);
+  const out2 = await sf.updateRecipe('107own', { language: 'en' });
+  assert.equal(calls.at(-1).request.payload.language, 'en');
+  assert.deepEqual(out2.updated, ['language']);
+  // a stored recipe without language: German replacement text is detected
+  const bare = languageClient({ id: '107own', name: 'x', user: { owner: true } });
+  await bare.sf.updateRecipe('107own', { name: GERMAN.name, ingredients: GERMAN.ingredients, instructions: GERMAN.instructions });
+  assert.equal(bare.calls.at(-1).request.payload.language, 'de');
+});
+
+test('updateRecipe keeps images from the API shape { original, responsive }, falling back to responsive', async () => {
+  const stored = {
+    id: '107own',
+    name: 'Soup',
+    language: 'de',
+    user: { owner: true },
+    images: [
+      { original: { url: 'https://example.com/o.jpg' }, responsive: { url: 'https://cdn.example.com/r.jpg' } },
+      { responsive: { url: 'https://cdn.example.com/only-responsive.jpg' } },
+      { original: {}, responsive: {} },
+    ],
+  };
+  const { sf, calls } = languageClient(stored);
+  await sf.updateRecipe('107own', { name: 'Better soup' });
+  assert.deepEqual(calls.at(-1).request.payload.images, [{ url: 'https://example.com/o.jpg' }, { url: 'https://cdn.example.com/only-responsive.jpg' }]);
+  await sf.updateRecipe('107own', { language: 'en' });
+  assert.deepEqual(calls.at(-1).request.payload.images.length, 2, 'a language-only update keeps the images too');
 });

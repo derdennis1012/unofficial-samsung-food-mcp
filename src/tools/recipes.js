@@ -5,7 +5,7 @@
 
 import { z } from 'zod';
 import { today } from '../core/client.js';
-import { defineTool, idSchema, dateSchema, mealTimeSchema, shortText, limitSchema, instructionStepSchema } from './util.js';
+import { defineTool, idSchema, dateSchema, mealTimeSchema, shortText, limitSchema, instructionStepSchema, recipeLanguageSchema } from './util.js';
 
 const cursorSchema = () =>
   z.string().min(1).max(4000).describe('nextCursor of the previous page, to get the next page');
@@ -19,7 +19,7 @@ export const tools = [
     name: 'recipe_update',
     kind: 'update',
     description:
-      'Changes fields of one of YOUR OWN recipes (created with recipe_create or imported); everything not passed stays as it is. Passing ingredients or instructions replaces the whole list. Each instruction step can be a plain string or { text, ingredients } linking exact lines from the recipe ingredients list (existing or newly passed), or { text, ingredientIndexes } for 0-based indexes. Recipes of other users are rejected. The returned recipe.id is the one to use from now on (normally unchanged).',
+      'Changes fields of one of YOUR OWN recipes (created with recipe_create or imported); everything not passed stays as it is. Passing ingredients or instructions replaces the whole list. Each instruction step can be a plain string or { text, ingredients } linking exact lines from the recipe ingredients list (existing or newly passed), or { text, ingredientIndexes } for 0-based indexes. Recipes of other users are rejected. The existing language of the recipe is kept unless you pass language (set it to the language of the texts you pass). The returned recipe.id is the one to use from now on (normally unchanged).',
     example: { recipeId: '107abc', name: 'Pumpkin soup', servings: 4, instructions: ['Chop the pumpkin', 'Simmer for 20 minutes'] },
     schema: z.object({
       recipeId: idSchema('recipe ID').describe('ID of your own recipe, from recipe_search or recipe_create'),
@@ -38,6 +38,7 @@ export const tools = [
       images: z.array(z.string().url()).min(1).max(10).optional().describe('replaces the images'),
       sourceName: shortText('source name', 200).optional(),
       sourceUrl: z.string().url().optional(),
+      language: recipeLanguageSchema(),
     }),
     handler: async ({ recipeId, ...changes }, sf) => sf.updateRecipe(recipeId, changes),
   }),
