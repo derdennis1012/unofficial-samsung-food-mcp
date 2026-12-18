@@ -31,6 +31,42 @@ The variables are read when the process starts.
 protection of your user profile directory. You can delete `schema.json` and the food graph files at
 any time; they are rebuilt. See the [FAQ](faq.md) for what is downloaded from where.
 
+## Example with a German account
+
+Set `SAMSUNG_FOOD_LOCALE=de-DE` and restart the server. A [`food_search`](tools.md#food_search)
+call with `{"query":"Milch"}` now sends `language: "de"` by default. Pass `"language": "en"`
+on a search to override it for that call.
+
+The following [`groceries_bought`](tools.md#groceries_bought) call **adds two pantry items**.
+It leaves the shopping list alone.
+
+```json
+{
+  "items": [
+    { "name": "Milch", "location": "Kühlschrank", "matchName": "milk" },
+    { "name": "Erbsen", "location": "Tiefkühler", "matchName": "frozen peas" }
+  ],
+  "checkOffShoppingList": false
+}
+```
+
+With a synthetic food graph containing exact entries for `milk` and `frozen peas`, the result
+includes these fields (shown here without IDs or dates):
+
+```json
+{
+  "added": [
+    { "name": "Milch", "location": "fridge", "matchedProduct": "Milk" },
+    { "name": "Erbsen", "location": "freezer", "matchedProduct": "Frozen peas" }
+  ],
+  "checkedOff": []
+}
+```
+
+The pantry keeps the German names. For shelf life the tool looks for an exact match on `name`
+first, then on `matchName` in the same locale's food graph. An English hint does not switch
+graphs. Matches and dates depend on the entries available for your locale.
+
 ## Notes
 
 - **Using a token from the environment.** `SAMSUNG_FOOD_TOKEN` is useful for containers and CI-like
