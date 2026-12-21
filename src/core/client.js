@@ -903,11 +903,14 @@ export class SamsungFood {
       throw new Error(`Recipe could not be parsed: ${url}`);
     }
     const r = extracted.recipe;
+    // keep the step-ingredient links Samsung Food extracted: step number -> ingredient indexes
+    const linked = new Map((r.stepIngredients ?? []).map((s) => [s.step - 1, s.ingredientIndexes]));
+    const instructions = (r.instructions ?? []).map((text, i) => (linked.has(i) ? { text, ingredientIndexes: linked.get(i) } : text));
     return this.saveRecipe({
       name: r.name,
       description: r.description,
       ingredients: r.ingredients ?? [],
-      instructions: r.instructions ?? [],
+      instructions,
       images: r.imageUrl ? [r.imageUrl] : [],
       servings: r.servings,
       sourceUrl: url,

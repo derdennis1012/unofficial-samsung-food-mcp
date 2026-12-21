@@ -8,7 +8,7 @@ import './setup.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import '../src/api/index.js';
-import { SamsungFood, detectLanguage, languageCode } from '../src/core/client.js';
+import { SamsungFood, detectLanguage, languageCode, resolveRecipeSteps } from '../src/core/client.js';
 import { readSchema } from '../src/core/schema-build.js';
 import { tools as recipeTools } from '../src/tools/recipes.js';
 import { coreTools } from '../src/tools/core.js';
@@ -1018,4 +1018,33 @@ test('updateRecipe keeps images from the API shape { original, responsive }, fal
   assert.deepEqual(calls.at(-1).request.payload.images, [{ url: 'https://example.com/o.jpg' }, { url: 'https://cdn.example.com/only-responsive.jpg' }]);
   await sf.updateRecipe('107own', { language: 'en' });
   assert.deepEqual(calls.at(-1).request.payload.images.length, 2, 'a language-only update keeps the images too');
+});
+
+test('importRecipe carries the extracted step-ingredient links into the saved steps', async () => {
+  const { sf } = languageClient({ id: '107x', name: 'Toast' });
+  sf.extractRecipe = async () => ({
+    status: 'ok',
+    recipe: {
+      name: 'Toast',
+      ingredients: ['2 slices bread', '1 tbsp butter', '1 pinch salt'],
+      instructions: ['Toast the bread.', 'Rest.', 'Add butter and salt.'],
+      stepIngredients: [
+        { step: 1, ingredients: ['2 slices bread'], ingredientIndexes: [0] },
+        { step: 3, ingredients: ['1 tbsp butter', '1 pinch salt'], ingredientIndexes: [1, 2] },
+      ],
+    },
+  });
+  let saved;
+  sf.saveRecipe = async (data) => {
+    saved = data;
+    return resolveRecipeSteps(data.instructions, data.ingredients);
+  };
+  const { ingredients, instructions } = await sf.importRecipe('https://example.com/toast');
+  assert.deepEqual(saved.instructions, [{ text: 'Toast the bread.', ingredientIndexes: [0] }, 'Rest.', { text: 'Add butter and salt.', ingredientIndexes: [1, 2] }]);
+  assert.deepEqual(instructions, [
+    { text: 'Toast the bread.', rawIngredientIds: ['0'] },
+    { text: 'Rest.' },
+    { text: 'Add butter and salt.', rawIngredientIds: ['1', '2'] },
+  ]);
+  assert.deepEqual(ingredients.map((i) => i.id), ['0', '1', '2']);
 });

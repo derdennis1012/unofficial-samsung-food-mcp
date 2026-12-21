@@ -8,6 +8,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- `recipe_import_url` keeps the links between steps and ingredients that Samsung Food extracts
+  (`stepIngredients`): imported steps are saved with their ingredient references instead of plain
+  text. Closes [#9](https://github.com/derdennis1012/unofficial-samsung-food-mcp/issues/9).
 - Recipes in other languages than the locale lost their ingredient recognition: `recipe_create`,
   `recipe_update` and `recipe_import_url` always saved the recipe with the language of the locale
   (`en` by default), so Samsung Food did not match the ingredients of a German recipe to products.
