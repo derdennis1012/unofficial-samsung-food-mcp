@@ -5,7 +5,7 @@
  * All methods return small normalized objects instead of the raw protobuf trees.
  */
 
-import { MASK, MEAL_TIME, MEAL_TIME_LABEL, toMealTime, toProtoDate, fromProtoDate, tidyNumber, resolveRecipeSteps, normalizedToRawIds } from '../core/client.js';
+import { MASK, MEAL_TIME, MEAL_TIME_LABEL, toMealTime, toProtoDate, fromProtoDate, tidyNumber, resolveRecipeSteps, normalizedToRawIds, languageCode, detectLanguage } from '../core/client.js';
 
 const RECIPE_API = 'whisk.x.recipe.v1.RecipeAPI/';
 const REVIEW_API = 'whisk.x.recipe.v1.RecipeReviewAPI/';
@@ -158,8 +158,8 @@ export const methods = {
    * links, images, source, times, videos, AI flags) is sent back unchanged.
    */
   async updateRecipe(recipeId, changes = {}) {
-    const { name, description, ingredients, instructions, servings, cookTime, prepTime, images, sourceName, sourceUrl } = changes;
-    const touched = Object.entries({ name, description, ingredients, instructions, servings, cookTime, prepTime, images, sourceName, sourceUrl })
+    const { name, description, ingredients, instructions, servings, cookTime, prepTime, images, sourceName, sourceUrl, language } = changes;
+    const touched = Object.entries({ name, description, ingredients, instructions, servings, cookTime, prepTime, images, sourceName, sourceUrl, language })
       .filter(([, v]) => v !== undefined)
       .map(([k]) => k);
     if (!touched.length) throw new Error('nothing to update: pass at least one field');
@@ -202,7 +202,12 @@ export const methods = {
     if (images) payload.images = images.map((u) => ({ url: u }));
     payload.ingredients ??= [];
     payload.instructions ??= [];
-    payload.language ||= this.locale.split('-')[0].toLowerCase();
+    // explicit > the recipe's own language (never reset to the locale) > guessed from the text > locale
+    payload.language =
+      languageCode(language) ??
+      languageCode(payload.language) ??
+      detectLanguage([payload.name, payload.description, ...payload.ingredients, ...payload.instructions]) ??
+      languageCode(this.locale);
     if (sourceName !== undefined || sourceUrl !== undefined) {
       const srcName = sourceName ?? payload.source?.displayName;
       const srcUrl = sourceUrl ?? payload.source?.sourceRecipeUrl;

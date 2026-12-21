@@ -7,7 +7,7 @@ import { z } from 'zod';
 import { today } from '../core/client.js';
 import { loginWithCredential, authStatus } from '../core/session.js';
 import { startLocalLogin, openInBrowser } from '../login/local.js';
-import { defineTool, idSchema, idList, dateSchema, mealTimeSchema, shortText, instructionStepSchema, LOCATIONS } from './util.js';
+import { defineTool, idSchema, idList, dateSchema, mealTimeSchema, shortText, instructionStepSchema, recipeLanguageSchema, LOCATIONS } from './util.js';
 
 /** The login page that is currently open (one at a time), so repeated calls reuse it. */
 let pendingLogin = null;
@@ -282,21 +282,22 @@ export const coreTools = [
     example: { url: 'https://example.com/recipe', dryRun: true },
     kind: 'write',
     description:
-      'Extracts a recipe from any website and saves it to the account. With dryRun it only parses, without saving.',
+      'Extracts a recipe from any website and saves it to the account. With dryRun it only parses, without saving (the result shows the detected language). The language of the website is used for the saved recipe; pass language only to override it.',
     schema: z.object({
       url: z.string().url(),
       dryRun: z.boolean().optional(),
       collectionIds: z.array(idSchema()).max(50).optional(),
+      language: recipeLanguageSchema(),
     }),
     handler: async (a, sf) =>
-      a.dryRun ? sf.extractRecipe(a.url) : sf.importRecipe(a.url, { collectionIds: a.collectionIds }),
+      a.dryRun ? sf.extractRecipe(a.url) : sf.importRecipe(a.url, { collectionIds: a.collectionIds, language: a.language }),
   }),
   defineTool({
     name: 'recipe_create',
     example: { name: 'Test soup', ingredients: ['1 onion'], instructions: [{ text: 'Cook.', ingredients: ['1 onion'] }] },
     kind: 'write',
     description:
-      'Creates a custom recipe. With recipeId an existing recipe is overwritten. Each instruction step can be a plain string or an object { text, ingredients } linking exact lines from the ingredients list to that step (or ingredientIndexes for 0-based indexes when duplicate ingredient lines exist).',
+      'Creates a custom recipe. Set language to the language the recipe text is written in (e.g. "de" for German), otherwise Samsung Food may not recognize the ingredients. With recipeId an existing recipe is overwritten. Each instruction step can be a plain string or an object { text, ingredients } linking exact lines from the ingredients list to that step (or ingredientIndexes for 0-based indexes when duplicate ingredient lines exist).',
     schema: z.object({
       name: shortText('name', 300),
       ingredients: z.array(shortText('ingredient', 300)).min(1).max(200).describe('one ingredient per line, e.g. "400 g hokkaido pumpkin"'),
@@ -312,6 +313,7 @@ export const coreTools = [
       images: z.array(z.string().url()).max(10).optional(),
       collectionIds: z.array(idSchema()).max(50).optional(),
       recipeId: idSchema().optional(),
+      language: recipeLanguageSchema(),
     }),
     handler: async (a, sf) => sf.saveRecipe(a),
   }),
