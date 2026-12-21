@@ -19,6 +19,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- A German locale example for food searches, pantry locations and `matchName` in the configuration guide.
+
 - `sf completion <bash|zsh|fish>` prints a shell completion script for the commands, subcommands
   and options. It is generated from the same table the option parser uses. Thanks to
   [@omarelshamy25x](https://github.com/omarelshamy25x) in [#17](https://github.com/derdennis1012/unofficial-samsung-food-mcp/pull/17).
